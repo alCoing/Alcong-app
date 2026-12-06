@@ -19,7 +19,7 @@ const activeBlob = require('@/assets/images/textures/tab-active-blob.png');
 const TABS: Record<string, { label: string; Icon: FC<SvgProps> }> = {
   index: { label: '홈', Icon: HomeIcon },
   'topic/index': { label: '오늘의 주제', Icon: TopicIcon },
-  'drawing/index': { label: '그림', Icon: DrawingIcon },
+  drawing: { label: '그림', Icon: DrawingIcon },
   chat: { label: '채팅', Icon: ChatIcon },
   pet: { label: '펫', Icon: PetIcon },
 };

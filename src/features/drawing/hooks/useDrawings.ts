@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 
 import { repositories } from '@/data';
 import { queryKeys } from '@/data/queryKeys';
-import type { Stroke, Who } from '@/types';
+import type { Who } from '@/types';
 
 /** 그림 기록 (최신순, 무한 스크롤). author를 빼면 전체 */
 export function useDrawings(author?: Who) {
@@ -25,19 +25,16 @@ export function useSendDrawing() {
   });
 }
 
-/** 공동 캔버스에 저장된 선. 그리는 중인 선은 실시간 이벤트로 받음 */
+/**
+ * 공동 캔버스에 저장된 선. 그리는 중인 선은 실시간 이벤트로 받음 (`useSharedCanvas`).
+ * 화면을 나가 있는 동안 상대가 그렸을 수 있어서 들어올 때마다 다시 불러옵니다.
+ */
 export function useStrokes(canvasId: string | null) {
   return useQuery({
     queryKey: queryKeys.strokes(canvasId ?? ''),
     queryFn: () => repositories.drawing.getStrokes(canvasId!),
     enabled: !!canvasId,
-  });
-}
-
-export function useSaveStroke(canvasId: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (stroke: Stroke) => repositories.drawing.saveStroke(canvasId, stroke),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.strokes(canvasId) }),
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }

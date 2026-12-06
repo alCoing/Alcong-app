@@ -13,7 +13,7 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="topic/index" />
-      <Tabs.Screen name="drawing/index" />
+      <Tabs.Screen name="drawing" />
       <Tabs.Screen name="chat" />
       <Tabs.Screen name="pet" />
     </Tabs>

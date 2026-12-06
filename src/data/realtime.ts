@@ -23,6 +23,10 @@ export type RealtimeEvent =
   | { type: 'drawing.new'; drawing: Drawing }
   | { type: 'canvas.stroke'; stroke: StrokeChunk }
   | { type: 'canvas.cursor'; x: number; y: number; color: string }
+  /** 상대가 자기 선을 실행 취소함 */
+  | { type: 'canvas.removed'; strokeId: string }
+  /** 상대가 캔버스를 모두 지움 */
+  | { type: 'canvas.cleared' }
   | { type: 'topic.partnerSubmitted' }
   /** 둘 다 제출해서 공개됨 */
   | { type: 'topic.revealed' }
@@ -39,6 +43,8 @@ export type RealtimeEventOf<T extends RealtimeEventType> = Extract<RealtimeEvent
 export type OutgoingEvent =
   | { type: 'canvas.stroke'; stroke: StrokeChunk }
   | { type: 'canvas.cursor'; x: number; y: number; color: string }
+  | { type: 'canvas.removed'; strokeId: string }
+  | { type: 'canvas.cleared' }
   | { type: 'chat.typing' };
 
 export interface RealtimeClient {
