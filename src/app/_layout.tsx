@@ -1,10 +1,10 @@
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, type Href } from 'expo-router';
+import { router, Stack, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -55,11 +55,19 @@ function RootNavigator() {
   useRealtimeSync();
   const step = useAppStep();
 
+  const prevStep = useRef<AppStep>('loading');
+
   useEffect(() => {
-    if (step !== 'loading') SplashScreen.hideAsync();
+    if (step === 'loading') return;
+    SplashScreen.hideAsync();
+    // 화면을 보는 중에 단계가 바뀌면 (상대가 연결, 로그아웃 등) 새 단계 화면으로 보냄.
+    // 처음 열 때는 딥링크(초대 링크)를 살리려고 이동하지 않고 Protected에 맡김
+    const prev = prevStep.current;
+    prevStep.current = step;
+    if (prev !== 'loading' && prev !== step) router.replace(STEP_ROUTE[step]);
   }, [step]);
 
-  // 저장된 세션을 읽는 동안은 스플래시를 유지
+  // 처음 저장된 세션을 읽는 동안은 스플래시를 유지
   if (step === 'loading') return null;
   const redirectTo = STEP_ROUTE[step];
 
