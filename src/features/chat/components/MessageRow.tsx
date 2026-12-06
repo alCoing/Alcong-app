@@ -77,7 +77,7 @@ export function MessageRow({
   return (
     <View
       style={[styles.row, mine ? styles.rowMine : null]}
-      accessible
+      accessible={!failed}
       accessibilityLabel={describe(message, mine ? '나' : partnerName)}>
       {!mine ? (
         showAvatar ? (
@@ -90,7 +90,7 @@ export function MessageRow({
       {failed && pending ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="전송 실패, 눌러서 다시 보내기"
+          accessibilityLabel={`${describe(message, '나')}, 전송 실패, 눌러서 다시 보내기`}
           onPress={() => onPressFailed?.(pending.tempId)}
           style={styles.failed}>
           <View style={styles.retryBadge}>

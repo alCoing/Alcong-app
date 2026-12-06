@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -46,7 +46,8 @@ export default function ChatScreen() {
 
   const messages = data?.pages.flatMap((p) => p.items) ?? [];
   const rows = buildChatRows(messages, pending, !!hasNextPage);
-  const unread = messages.filter((m) => m.author === 'partner' && !m.readAt).length;
+  // 가장 최근의 안 읽은 상대 메시지 (최신순이라 처음 찾은 것)
+  const latestUnreadId = messages.find((m) => m.author === 'partner' && !m.readAt)?.id ?? null;
 
   useFocusEffect(
     useCallback(() => {
@@ -60,11 +61,20 @@ export default function ChatScreen() {
     }, []),
   );
 
-  // 보고 있는 동안 상대 메시지는 바로 읽음 처리
-  const { mutate: markAllRead, isPending: marking } = markRead;
+  // 보고 있는 동안 상대 메시지는 바로 읽음 처리.
+  // 같은 메시지로는 한 번만 요청해서, 실패해도 계속 다시 부르지 않음 (새 메시지가 오거나 다시 들어오면 재시도)
+  const { mutate: markAllRead } = markRead;
+  const markedFor = useRef<string | null>(null);
   useEffect(() => {
-    if (focused && unread > 0 && !marking) markAllRead();
-  }, [focused, unread, marking, markAllRead]);
+    if (!focused) {
+      markedFor.current = null;
+      return;
+    }
+    if (latestUnreadId && markedFor.current !== latestUnreadId) {
+      markedFor.current = latestUnreadId;
+      markAllRead();
+    }
+  }, [focused, latestUnreadId, markAllRead]);
 
   const closeAttach = () => setAttach(null);
 
