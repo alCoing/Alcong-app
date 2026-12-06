@@ -79,6 +79,17 @@ describe('목업 커플 연결', () => {
     expect(cleared.partnerNickname).toBeNull();
   });
 
+  it('사귄 날짜는 오늘까지의 실제 날짜만 받는다', async () => {
+    await repo.couple.enterCode('K7M2QP');
+    for (const bad of ['2026-12-07', '2026-02-30', '2026-9-1', '']) {
+      await expect(repo.couple.updateInfo({ startedAt: bad })).rejects.toThrow('사귄 날짜');
+    }
+    expect((await repo.couple.updateInfo({ startedAt: '2026-12-06' })).startedAt).toBe(
+      '2026-12-06',
+    );
+    expect((await repo.couple.getMyCouple())?.setupDone).toBe(true);
+  });
+
   it('상대가 내 코드를 입력하면 연결된다 (개발자 패널)', async () => {
     await mockDevtools.partner.acceptInvite();
     expect(await repo.couple.getMyCouple()).not.toBeNull();

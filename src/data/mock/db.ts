@@ -245,6 +245,7 @@ export async function replaceDb(next: MockDb): Promise<void> {
 
 /** 테스트용: 메모리와 저장된 값을 모두 비움 */
 export async function resetDbForTest(): Promise<void> {
+  await saving;
   db = null;
   loading = null;
   setClockOffset(0);
