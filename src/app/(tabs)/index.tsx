@@ -1,66 +1,218 @@
-import { Image } from 'expo-image';
+import { useQueryClient } from '@tanstack/react-query';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import {
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
-import { Button } from '@/components/ui/Button';
+import { Polaroid } from '@/components/ui/Polaroid';
+import { SpeechBubble } from '@/components/ui/SpeechBubble';
+import { StickyNote } from '@/components/ui/StickyNote';
 import { useTabBarInset } from '@/components/ui/TabBar';
+import { useMessages } from '@/features/chat/hooks/useMessages';
+import { useCouple } from '@/features/couple/hooks/useCouple';
+import { usePartnerName } from '@/features/couple/hooks/usePartnerName';
+import { useDrawings } from '@/features/drawing/hooks/useDrawings';
+import {
+  AnniversaryCard,
+  ChatPreview,
+  DdayCover,
+  HomeRow,
+  MoodNote,
+  OurPhotoCard,
+  TopicCard,
+} from '@/features/home/components/HomeCards';
+import { HomeHeader } from '@/features/home/components/HomeHeader';
+import { lastMessageText } from '@/features/home/text';
+import { MoodSheet } from '@/features/mood/components/MoodSheet';
+import { useSetMood, useTodayMood } from '@/features/mood/hooks/useMood';
+import { useUnreadNotificationCount } from '@/features/notification/hooks/useNotifications';
+import { PetFigure } from '@/features/pet/components/PetFigure';
+import { careCounter, levelLabel, petSpeech } from '@/features/pet/display';
+import { useCare } from '@/features/pet/hooks/useCare';
+import { usePet } from '@/features/pet/hooks/usePet';
+import { useMe, useUpdateCouplePhoto } from '@/features/settings/hooks/useProfile';
+import { formatTopicDate } from '@/features/topic/format';
+import { useTodayTopic } from '@/features/topic/hooks/useTopic';
+import { useNow } from '@/hooks/useNow';
+import { dateKey, formatDate } from '@/lib/date';
+import { dPlus, upcomingAnniversaries } from '@/lib/dday';
+import { formatRemaining } from '@/lib/time';
 import { colors, spacing } from '@/theme';
 
-const characters = [
-  { name: '달콩', source: require('@/assets/images/characters/dalkong.png'), height: 106 },
-  { name: '알콩', source: require('@/assets/images/characters/alkong.png'), height: 140 },
-  { name: '콩콩', source: require('@/assets/images/characters/kongkong.png'), height: 106 },
-];
-
-/**
- * 0단계 확인용 홈 화면: 폰트, 색상 토큰, 캐릭터 에셋이 제대로 나오는지 봅니다.
- * 7단계에서 실제 홈(Figma 130:70)으로 교체합니다.
- */
+/** 홈 (Figma 130:70, 아래 137:2) */
 export default function HomeScreen() {
   const bottomInset = useTabBarInset();
+  const qc = useQueryClient();
+  const nowTs = useNow();
+  const [refreshing, setRefreshing] = useState(false);
+  const [moodOpen, setMoodOpen] = useState(false);
+
+  const { data: me } = useMe();
+  const { data: couple } = useCouple();
+  const partnerName = usePartnerName();
+  const { data: pet } = usePet();
+  const { data: today } = useTodayTopic();
+  const { data: mood } = useTodayMood();
+  const setMood = useSetMood();
+  const { data: partnerDrawings } = useDrawings('partner');
+  const { data: messages } = useMessages();
+  const unreadNotifs = useUnreadNotificationCount();
+  const updatePhoto = useUpdateCouplePhoto();
+  const care = useCare();
+  const { width: screenW } = useWindowDimensions();
+  // 기분 메모와 폴라로이드가 한 줄에 반씩 (Figma 각 172)
+  const half = Math.floor(Math.min((screenW - spacing.screen * 2 - spacing.sm) / 2, 240));
+
+  const todayKey = dateKey(nowTs);
+  const startedAt = couple?.startedAt ?? null;
+  const days = startedAt ? dPlus(startedAt, nowTs) : null;
+  const next = startedAt ? (upcomingAnniversaries(startedAt, 1, nowTs)[0] ?? null) : null;
+  const latestDrawing = partnerDrawings?.pages[0]?.items[0] ?? null;
+  const allMessages = messages?.pages.flatMap((p) => p.items) ?? [];
+  const lastMessage = allMessages[0] ?? null;
+  const unreadChat = allMessages.filter((m) => m.author === 'partner' && !m.readAt).length;
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await qc.invalidateQueries();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const changePhoto = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    if (res.canceled || !res.assets[0]) return;
+    updatePhoto.mutate(res.assets[0].uri, {
+      onError: () => Alert.alert('사진을 바꾸지 못했어요', '잠시 뒤에 다시 해 주세요.'),
+    });
+  };
+
+  const topic = today?.topic;
+  const topicStatus = !topic
+    ? ''
+    : topic.revealed
+      ? '둘 다 완료!'
+      : topic.mine
+        ? `${partnerName} 기다리는 중`
+        : `${formatRemaining(Math.max(topic.deadline - nowTs, 0))} 남음`;
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
-      <View style={[styles.content, { paddingBottom: bottomInset }]}>
-        <AppText variant="label" color="inkTertiary" align="center">
-          Our Picture Diary
-        </AppText>
-        <AppText variant="logo" align="center">
-          알콩
-        </AppText>
-        <AppText variant="display" color="primary" align="center">
-          둘이서 쓰는 그림일기
-        </AppText>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: bottomInset + spacing.lg }]}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }>
+        <HomeHeader dateLabel={formatTopicDate(todayKey)} unreadCount={unreadNotifs} />
 
-        <View style={styles.characters}>
-          {characters.map((c) => (
-            <View key={c.name} style={styles.character}>
-              <Image
-                source={c.source}
-                style={{ width: 112, height: c.height }}
-                contentFit="contain"
+        <DdayCover
+          myName={me?.name ?? '나'}
+          partnerName={partnerName}
+          days={days}
+          streak={today?.streak ?? 0}
+        />
+
+        {pet ? (
+          <View style={styles.pet}>
+            <SpeechBubble text={petSpeech(pet, today)} />
+            <View style={styles.petRow}>
+              <StickyNote
+                title="밥 주기"
+                counter={careCounter(pet, 'feed')}
+                disabled={care.busy || !pet.hatched}
+                onPress={care.feed}
+                style={styles.stickyLeft}
               />
-              <AppText color="inkSecondary">{c.name}</AppText>
+              <PetFigure pet={pet} width={120} height={148} bounceKey={care.bounceKey} />
+              <StickyNote
+                title="쓰다듬기"
+                counter={careCounter(pet, 'pat')}
+                disabled={care.busy || !pet.hatched}
+                onPress={care.pat}
+                style={styles.stickyRight}
+              />
             </View>
-          ))}
-        </View>
+            <View style={styles.petName}>
+              <AppText variant="subtitle">{pet.name ?? '펫'}</AppText>
+              <AppText variant="callout" color="inkTertiary">
+                {levelLabel(pet)}
+              </AppText>
+            </View>
+          </View>
+        ) : null}
 
-        <AppText variant="subtitle" align="center">
-          우리가 만난 지 97일
-        </AppText>
-
-        {__DEV__ ? (
-          <Button
-            label="컴포넌트 카탈로그 (개발용)"
-            variant="outline"
-            size="medium"
-            onPress={() => router.push('/dev/catalog')}
-            style={{ marginTop: spacing.xxl }}
+        {topic ? (
+          <TopicCard
+            title={topic.title}
+            status={topicStatus}
+            done={!!topic.mine}
+            onPress={() => router.push('/topic')}
           />
         ) : null}
-      </View>
+
+        <HomeRow>
+          <MoodNote
+            mine={mood?.mine ?? null}
+            partner={mood?.partner ?? null}
+            partnerName={partnerName}
+            onPress={() => setMoodOpen(true)}
+            style={{ height: half }}
+          />
+          <Polaroid
+            image={latestDrawing?.image ?? null}
+            caption={latestDrawing ? `${partnerName}의 그림` : '아직 그림이 없어요'}
+            date={latestDrawing ? formatDate(dateKey(latestDrawing.createdAt)).slice(2) : undefined}
+            size={half}
+            onPress={() => router.push('/drawing/history')}
+          />
+        </HomeRow>
+
+        <HomeRow>
+          <AnniversaryCard next={next} />
+          <OurPhotoCard
+            photo={couple?.photo ?? null}
+            busy={updatePhoto.isPending}
+            onChange={changePhoto}
+          />
+        </HomeRow>
+
+        <ChatPreview
+          partnerName={partnerName}
+          partnerPhoto={couple?.partner.photo ?? null}
+          last={lastMessage ? lastMessageText(lastMessage) : '첫 메시지를 보내 보세요'}
+          unread={unreadChat}
+          onPress={() => router.push('/chat')}
+        />
+      </ScrollView>
+
+      <MoodSheet
+        open={moodOpen}
+        onClose={() => setMoodOpen(false)}
+        selected={mood?.mine ?? null}
+        partnerName={partnerName}
+        onSelect={(id) => {
+          setMoodOpen(false);
+          setMood.mutate(id, {
+            onError: () => Alert.alert('기분을 남기지 못했어요', '잠시 뒤에 다시 해 주세요.'),
+          });
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -71,19 +223,29 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
   },
   content: {
-    flex: 1,
-    justifyContent: 'center',
     paddingHorizontal: spacing.screen,
-    gap: spacing.xs,
+    paddingTop: spacing.xs,
+    gap: spacing.md,
   },
-  characters: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginVertical: spacing.xxl,
-  },
-  character: {
+  pet: {
     alignItems: 'center',
     gap: spacing.xs,
+  },
+  petRow: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  stickyLeft: {
+    transform: [{ rotate: '-3deg' }],
+  },
+  stickyRight: {
+    transform: [{ rotate: '3deg' }],
+  },
+  petName: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
   },
 });

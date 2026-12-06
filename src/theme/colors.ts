@@ -63,6 +63,14 @@ export const colors = {
   canvasGrid: '#E6EDF6',
   /** 캔버스 안내 글자 */
   canvasHint: '#B5BAC4',
+  /** 펫 방 벽 (131:290) */
+  roomWall: '#FFF3F6',
+  /** 펫 방 벽 줄무늬 */
+  roomStripe: 'rgba(255, 227, 236, 0.7)',
+  /** 펫 방 바닥 */
+  roomFloor: '#F3DCE1',
+  /** 방에 깐 동그란 러그 */
+  rug: '#F7B8CC',
   /** 바텀시트·다이얼로그 뒤 어두운 막 (ink 45%) */
   dim: 'rgba(35, 37, 43, 0.45)',
 

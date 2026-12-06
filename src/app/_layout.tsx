@@ -95,6 +95,9 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={step === 'app'} redirectTo={redirectTo}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="settings/index" />
+          <Stack.Screen name="widgets" />
         </Stack.Protected>
         {/* 단계와 상관없이 열 수 있는 화면 */}
         <Stack.Screen name="invite/[code]" />
