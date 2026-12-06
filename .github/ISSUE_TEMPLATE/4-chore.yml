@@ -1,0 +1,39 @@
+name: 🔧 작업
+description: 설정, CI, 의존성, 리팩터링, 문서, 테스트
+title: "🔧 "
+labels: ["🔧 chore"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🧹 정리하고 다듬기
+        앱 동작은 그대로 두고 개발 환경이나 코드를 손보는 일이에요.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 🗂️ 종류
+      options:
+        - 설정·CI
+        - 의존성
+        - 리팩터링
+        - 문서
+        - 테스트
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: 🤔 왜 필요한가요?
+    validations:
+      required: true
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 📝 할 일
+      value: |
+        - [ ] 
+    validations:
+      required: true

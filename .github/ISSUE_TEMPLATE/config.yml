@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📒 개발 계획
+    url: https://github.com/alCoing/Alcong-app/blob/develop/docs/%EA%B0%9C%EB%B0%9C%EA%B3%84%ED%9A%8D.md
+    about: 작업 순서와 결정 사항은 여기에 있어요.

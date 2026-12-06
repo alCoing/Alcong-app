@@ -1,0 +1,69 @@
+name: ✨ 기능
+description: 새 화면이나 기능을 만들어요
+title: "✨ "
+labels: ["✨ feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 💌 어떤 걸 만들까요?
+        한 이슈에는 한 가지 기능만 담아 주세요. PR 본문에 `Closes #이슈번호`를 적으면 머지할 때 자동으로 닫혀요.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 🧭 영역
+      options:
+        - 온보딩 (로그인·커플 연결·프로필)
+        - 홈
+        - 오늘의 주제
+        - 그림
+        - 채팅
+        - 펫
+        - 알림·설정
+        - 위젯
+        - 공통 UI
+        - 기타
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: 🎯 목표
+      description: 무엇을, 왜 만드는지 짧게 적어 주세요.
+      placeholder: 커플 코드를 입력해서 상대와 연결할 수 있게 한다.
+    validations:
+      required: true
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 📝 할 일
+      description: 체크리스트로 쪼개 두면 진행 상황이 이슈 목록에 보여요.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+
+  - type: input
+    id: figma
+    attributes:
+      label: 🎨 Figma 노드
+      description: 디자인 기준은 Figma가 최우선이에요.
+      placeholder: "136:2 커플 연결 - 내 코드"
+
+  - type: textarea
+    id: done
+    attributes:
+      label: ✅ 완료 조건
+      placeholder: |
+        - Expo Go에서 iOS·Android 모두 동작
+        - 화면 문구가 Figma와 같음
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 💬 참고
+      description: 목업 데이터, 기능명세서 항목, 고민 중인 점 등
