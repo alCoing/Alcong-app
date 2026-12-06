@@ -15,7 +15,7 @@ import { useDeleteAccount, useSignOut } from '@/features/auth/hooks/useSession';
 import { useCouple, useDisconnect, useUpdateCoupleInfo } from '@/features/couple/hooks/useCouple';
 import { usePartnerName } from '@/features/couple/hooks/usePartnerName';
 import { PinSetupModal, type PinSetupMode } from '@/features/lock/components/PinSetupModal';
-import { disableLock, useLockStore } from '@/features/lock/store';
+import { useLockStore } from '@/features/lock/store';
 import {
   useNotificationSettings,
   useUpdateNotificationSettings,
@@ -146,13 +146,15 @@ export default function SettingsScreen() {
     if (dialog === 'disconnect') {
       disconnect.mutate(undefined, { ...done, onError: onFail('연결을 끊지 못했어요') });
     } else if (dialog === 'logout') {
-      void disableLock().finally(() =>
-        signOut.mutate(undefined, { ...done, onError: onFail('로그아웃하지 못했어요') }),
-      );
+      signOut.mutate(undefined, {
+        ...done,
+        onError: onFail('로그아웃하지 못했어요'),
+      });
     } else if (dialog === 'withdraw') {
-      void disableLock().finally(() =>
-        deleteAccount.mutate(undefined, { ...done, onError: onFail('탈퇴하지 못했어요') }),
-      );
+      deleteAccount.mutate(undefined, {
+        ...done,
+        onError: onFail('탈퇴하지 못했어요'),
+      });
     }
   };
 

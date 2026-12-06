@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
@@ -10,10 +10,10 @@ import { useNow } from '@/hooks/useNow';
 import { colors, spacing } from '@/theme';
 
 import { MAX_FAILS } from '../pin';
-import { disableLock, useLockStore, verifyPin } from '../store';
+import { useLockStore, verifyPin } from '../store';
 import { PinPad } from './PinPad';
 
-/** 잠금 화면. 루트에서 다른 화면 위에 덮어 그립니다 */
+/** 잠금 화면. 루트에서 다른 화면 위에 덮어 그립니다 (풀기 전에는 닫을 수 없음) */
 export function LockScreen() {
   const retryAt = useLockStore((s) => s.retryAt);
   const fails = useLockStore((s) => s.fails);
@@ -38,7 +38,8 @@ export function LockScreen() {
       : '비밀번호를 눌러 주세요';
 
   return (
-    <View style={StyleSheet.absoluteFill}>
+    // 시트·다이얼로그(Modal)가 열려 있어도 그 위를 덮도록 Modal로 그림. 뒤로 가기로 닫히지 않음
+    <Modal visible animationType="none" statusBarTranslucent onRequestClose={() => {}}>
       <SafeAreaView style={styles.container}>
         <Image
           source={require('@/assets/images/characters/alkong.png')}
@@ -79,12 +80,13 @@ export function LockScreen() {
         confirmLabel="로그아웃"
         loading={signOut.isPending}
         onCancel={() => setForgot(false)}
-        onConfirm={async () => {
-          await disableLock();
-          signOut.mutate(undefined, { onSettled: () => setForgot(false) });
-        }}
+        onConfirm={() =>
+          signOut.mutate(undefined, {
+            onSettled: () => setForgot(false),
+          })
+        }
       />
-    </View>
+    </Modal>
   );
 }
 
