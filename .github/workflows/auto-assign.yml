@@ -1,0 +1,39 @@
+name: 작업자 지정
+
+# 이슈나 PR을 열면 올린 사람을 작업자(assignee)로 넣어요. 이미 작업자가 있으면 그대로 둬요.
+# pull_request_target: 코드를 체크아웃하지 않고 라벨·작업자만 바꾸므로 포크 PR에서도 안전해요.
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  assign:
+    name: assign
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: 올린 사람을 작업자로 지정
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
+          ASSIGNEES: ${{ toJSON(github.event.issue.assignees || github.event.pull_request.assignees) }}
+          AUTHOR_TYPE: ${{ github.event.issue.user.type || github.event.pull_request.user.type }}
+        run: |
+          if [ "$AUTHOR_TYPE" = "Bot" ]; then
+            echo "봇이 연 항목이라 건너뛰어요."
+            exit 0
+          fi
+          if [ "$(printf '%s' "$ASSIGNEES" | jq 'length')" -gt 0 ]; then
+            echo "이미 작업자가 있어요."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/issues/$NUMBER/assignees" -f "assignees[]=$AUTHOR" --silent
+          echo "✅ #$NUMBER 작업자: $AUTHOR"
