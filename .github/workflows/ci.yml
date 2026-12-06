@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 의존성 설치
+        run: npm ci
+
+      - name: 타입 검사
+        run: npm run typecheck
+
+      - name: 린트
+        run: npm run lint -- --max-warnings 0
+
+      - name: 포맷 검사
+        run: npm run format:check
+
+      - name: 테스트
+        run: npm test -- --ci
+
+      - name: Expo 설정·의존성 점검
+        run: npx expo-doctor
+
+      # 번들이 실제로 만들어지는지 확인 (import 경로, 에셋, SVG 변환 오류 잡기)
+      # 폰트 파일은 라이선스 확인 전까지 저장소에 없으므로, 폰트가 있을 때만 실행
+      - name: 번들 생성 (Android, iOS)
+        if: hashFiles('assets/fonts/OwnglyphPDH.ttf') != ''
+        run: npx expo export --platform android --platform ios --output-dir dist
