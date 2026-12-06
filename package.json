@@ -13,6 +13,7 @@
     "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
+    "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
     "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -29,6 +30,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "expo-widgets": "~58.0.31",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -56,6 +58,7 @@
   },
   "scripts": {
     "start": "expo start",
+    "start:go": "expo start --go",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

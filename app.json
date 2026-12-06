@@ -51,6 +51,49 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "AlcongWidget",
+              "displayName": "알콩",
+              "description": "상대가 그린 최신 그림과 우리가 만난 지 며칠인지 보여 줘요.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ]
+              },
+              "android": null
+            },
+            {
+              "name": "TopicWidget",
+              "displayName": "오늘의 주제",
+              "description": "오늘의 주제와 둘의 진행 상태를 보여 줘요.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall"
+                ]
+              },
+              "android": null
+            },
+            {
+              "name": "LockWidget",
+              "displayName": "알콩 잠금화면",
+              "description": "D+N과 펫 상태를 잠금화면에 보여 줘요.",
+              "ios": {
+                "supportedFamilies": [
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ]
+              },
+              "android": null
+            }
+          ]
+        }
       ]
     ],
     "experiments": {
