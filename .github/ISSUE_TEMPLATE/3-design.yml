@@ -1,0 +1,45 @@
+name: 🎨 디자인
+description: Figma와 다른 화면을 맞추거나 디자인 변경을 반영해요
+title: "🎨 "
+labels: ["🎨 design"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🖍️ 디자인 맞추기
+        Figma가 기준이에요. Figma 화면과 앱 화면을 나란히 붙여 주면 가장 좋아요.
+
+  - type: input
+    id: figma
+    attributes:
+      label: 🎨 Figma 노드
+      placeholder: "130:70 홈"
+    validations:
+      required: true
+
+  - type: textarea
+    id: diff
+    attributes:
+      label: 🔍 어디가 다른가요?
+      placeholder: 탭바 활성 배경이 Figma보다 4pt 크다.
+    validations:
+      required: true
+
+  - type: textarea
+    id: compare
+    attributes:
+      label: 📸 비교
+      value: |
+        | Figma | 앱 |
+        | :---: | :---: |
+        |  |  |
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 🧩 바뀌는 것
+      options:
+        - label: 색·크기·간격 토큰 (`src/theme`)
+        - label: 공통 컴포넌트 (`src/components/ui`)
+        - label: 에셋 (아이콘·이미지)
+        - label: 문구
