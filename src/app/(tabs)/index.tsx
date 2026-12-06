@@ -91,7 +91,13 @@ export default function HomeScreen() {
   };
 
   const changePhoto = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    let res: ImagePicker.ImagePickerResult;
+    try {
+      res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+    } catch {
+      Alert.alert('사진을 열지 못했어요', '설정에서 사진 접근을 허용해 주세요.');
+      return;
+    }
     if (res.canceled || !res.assets[0]) return;
     updatePhoto.mutate(res.assets[0].uri, {
       onError: () => Alert.alert('사진을 바꾸지 못했어요', '잠시 뒤에 다시 해 주세요.'),
@@ -105,7 +111,9 @@ export default function HomeScreen() {
       ? '둘 다 완료!'
       : topic.mine
         ? `${partnerName} 기다리는 중`
-        : `${formatRemaining(Math.max(topic.deadline - nowTs, 0))} 남음`;
+        : topic.deadline <= nowTs
+          ? '마감됐어요'
+          : `${formatRemaining(topic.deadline - nowTs)} 남음`;
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
@@ -132,21 +140,23 @@ export default function HomeScreen() {
           <View style={styles.pet}>
             <SpeechBubble text={petSpeech(pet, today)} />
             <View style={styles.petRow}>
-              <StickyNote
-                title="밥 주기"
-                counter={careCounter(pet, 'feed')}
-                disabled={care.busy || !pet.hatched}
-                onPress={care.feed}
-                style={styles.stickyLeft}
-              />
+              <View style={styles.stickyLeft}>
+                <StickyNote
+                  title="밥 주기"
+                  counter={careCounter(pet, 'feed')}
+                  disabled={care.busy || !pet.hatched}
+                  onPress={care.feed}
+                />
+              </View>
               <PetFigure pet={pet} width={120} height={148} bounceKey={care.bounceKey} />
-              <StickyNote
-                title="쓰다듬기"
-                counter={careCounter(pet, 'pat')}
-                disabled={care.busy || !pet.hatched}
-                onPress={care.pat}
-                style={styles.stickyRight}
-              />
+              <View style={styles.stickyRight}>
+                <StickyNote
+                  title="쓰다듬기"
+                  counter={careCounter(pet, 'pat')}
+                  disabled={care.busy || !pet.hatched}
+                  onPress={care.pat}
+                />
+              </View>
             </View>
             <View style={styles.petName}>
               <AppText variant="subtitle">{pet.name ?? '펫'}</AppText>

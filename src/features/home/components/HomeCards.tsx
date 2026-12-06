@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { PencilTexture } from '@/components/ui/PencilTexture';
 import { findMood } from '@/features/mood/moods';
+import { josa } from '@/lib/text';
 import type { Anniversary } from '@/lib/dday';
 import { borderWidth, colors, radius, spacing } from '@/theme';
 import type { MoodId } from '@/types';
@@ -228,12 +229,14 @@ export function ChatPreview({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${partnerName}와 채팅, ${last}${unread > 0 ? `, 안 읽은 메시지 ${unread}개` : ''}`}
+      accessibilityLabel={`${josa(partnerName, '과', '와')} 채팅, ${last}${unread > 0 ? `, 안 읽은 메시지 ${unread}개` : ''}`}
       onPress={onPress}
       style={({ pressed }) => [styles.chat, pressed && styles.pressed]}>
       <Avatar name={partnerName} photo={partnerPhoto} size={40} tone="primaryLight" />
       <View style={styles.flex}>
-        <AppText variant="input" numberOfLines={1}>{`${partnerName}와 채팅`}</AppText>
+        <AppText
+          variant="input"
+          numberOfLines={1}>{`${josa(partnerName, '과', '와')} 채팅`}</AppText>
         <AppText variant="callout" color="inkSecondary" numberOfLines={1}>
           {last}
         </AppText>
