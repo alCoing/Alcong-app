@@ -12,7 +12,7 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: colors.paper },
       }}>
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="topic/index" />
+      <Tabs.Screen name="topic" />
       <Tabs.Screen name="drawing" />
       <Tabs.Screen name="chat" />
       <Tabs.Screen name="pet" />

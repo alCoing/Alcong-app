@@ -187,7 +187,7 @@ export type SendMessageInput = Pick<Message, 'kind' | 'text' | 'image' | 'sticke
 // ---------- 오늘의 주제 ----------
 
 export interface TopicSubmission {
-  /** 이미지 URI. 상대 그림은 둘 다 제출해서 공개되기 전까지 null */
+  /** 이미지 URI. 상대 그림은 둘 다 제출하거나 마감이 지나기 전까지 null */
   image: string | null;
   submittedAt: Timestamp;
 }

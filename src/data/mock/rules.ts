@@ -267,14 +267,17 @@ export function streakOf(topics: Record<DateKey, MockTopicEntry>, ts: Timestamp 
 
 export function toTopic(entry: MockTopicEntry): Topic {
   const revealed = isDone(entry);
+  const deadline = nextMidnight(parseDateKey(entry.date).getTime());
+  // 마감이 지나면 한 명만 냈어도 낸 그림은 기록에 남음
+  const visible = revealed || now() >= deadline;
   return {
     date: entry.date,
     title: entry.title,
-    deadline: nextMidnight(parseDateKey(entry.date).getTime()),
+    deadline,
     mine: entry.mine ? { image: entry.mine.image, submittedAt: entry.mine.at } : null,
     // 공개 전에는 상대 그림을 내려주지 않음 (서버와 같은 방식)
     partner: entry.partner
-      ? { image: revealed ? entry.partner.image : null, submittedAt: entry.partner.at }
+      ? { image: visible ? entry.partner.image : null, submittedAt: entry.partner.at }
       : null,
     revealed,
   };

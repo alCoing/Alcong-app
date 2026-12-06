@@ -1,10 +1,5 @@
-import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { AppText } from '@/components/ui/AppText';
-import { Avatar } from '@/components/ui/Avatar';
+import { SignedPolaroid } from '@/components/ui/SignedPolaroid';
 import { josa } from '@/lib/text';
-import { borderWidth, colors, radius } from '@/theme';
 import type { Drawing } from '@/types';
 
 import { formatShortDate } from '../format';
@@ -20,67 +15,21 @@ type Props = {
   onPress: () => void;
 };
 
-/**
- * 그림 기록 폴라로이드 (Figma 138:560: 172×222, 그림 152 정사각형, 여백 9).
- * 아래에 보낸 사람(아바타 26 + 이름)과 날짜.
- */
+/** 그림 기록 폴라로이드 (Figma 138:560) */
 export function DrawingCard({ drawing, width, authorName, authorLabel, onPress }: Props) {
-  const inset = 9;
-  const photo = width - inset * 2;
   const mine = drawing.author === 'me';
+  const date = formatShortDate(drawing.createdAt);
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${mine ? '내가' : josa(authorLabel, '이', '가')} 보낸 그림, ${formatShortDate(drawing.createdAt)}`}
+    <SignedPolaroid
+      width={width}
+      image={drawing.image}
+      name={authorName}
+      label={authorLabel}
+      caption={date}
+      tone={mine ? 'primaryPale' : 'primaryLight'}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, { width, padding: inset }, pressed && styles.pressed]}>
-      <View style={[styles.photo, { width: photo, height: photo }]}>
-        <Image
-          source={drawing.image}
-          style={StyleSheet.absoluteFill}
-          contentFit="contain"
-          transition={150}
-          recyclingKey={drawing.id}
-        />
-      </View>
-      <View style={styles.footer}>
-        <Avatar name={authorName} size={26} tone={mine ? 'primaryPale' : 'primaryLight'} />
-        <AppText variant="label" numberOfLines={1} style={styles.name}>
-          {authorLabel}
-        </AppText>
-        <AppText variant="footnote" color="inkSecondary">
-          {formatShortDate(drawing.createdAt)}
-        </AppText>
-      </View>
-    </Pressable>
+      accessibilityLabel={`${mine ? '내가' : josa(authorLabel, '이', '가')} 보낸 그림, ${date}`}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
-    borderRadius: radius.note,
-    gap: 8,
-  },
-  photo: {
-    overflow: 'hidden',
-    backgroundColor: colors.photo,
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingBottom: 18,
-  },
-  name: {
-    flex: 1,
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-});

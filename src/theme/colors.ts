@@ -42,6 +42,10 @@ export const colors = {
   leaf: '#7DBB6E',
   /** 노랑 하이라이트 (선택된 펜 굵기) */
   highlight: '#FFE36E',
+  /** 완료 안내 배경 (주제 완료 메모 138:333) */
+  successSoft: '#E7F5E1',
+  /** 완료 안내 글자 */
+  success: '#3E7D33',
 
   /** 비활성 버튼 면 */
   disabled: '#EFEFEF',

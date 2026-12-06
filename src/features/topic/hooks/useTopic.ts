@@ -40,3 +40,10 @@ export function useSubmitTopic() {
     },
   });
 }
+
+/** 아직 안 그린 상대 콕 찌르기 */
+export function usePokePartner() {
+  return useMutation({
+    mutationFn: () => repositories.topic.poke(),
+  });
+}
