@@ -6,6 +6,7 @@ on:
     branches: [develop, main]
 
 permissions:
+  contents: read
   pull-requests: read
 
 jobs:
@@ -14,10 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: 이슈 연결과 제목 검사
+      - name: 이슈 연결, 제목, 커밋 메시지 검사
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
         run: |
           failed=0
 
@@ -27,13 +31,23 @@ jobs:
             failed=1
           fi
 
-          # 2) 제목에 개발 단계 번호를 쓰지 않는다 (squash 커밋 메시지가 됨)
+          # 2) 제목에 개발 단계 번호를 쓰지 않는다 (merge 커밋 제목이 됨)
           if printf '%s' "$TITLE" | grep -Eq '[0-9]+[[:space:]]*단계'; then
             echo "::error title=단계 번호::PR 제목에 'N단계'를 쓰지 말고 작업 내용을 적어 주세요."
             failed=1
           fi
 
+          # 3) 일반 머지라 커밋이 그대로 남으므로 커밋 메시지(제목과 본문)도 검사한다
+          bad=$(gh api "repos/$REPO/pulls/$NUMBER/commits" --paginate \
+            --jq '.[] | .sha[0:7] as $sha | .commit.message | split("\n")[] | "\($sha) \(.)"' \
+            | grep -E '[0-9]+[[:space:]]*단계' || true)
+          if [ -n "$bad" ]; then
+            echo "::error title=커밋 메시지에 단계 번호::아래 커밋 메시지에서 'N단계'를 빼 주세요."
+            printf '%s\n' "$bad"
+            failed=1
+          fi
+
           if [ "$failed" -eq 0 ]; then
-            echo "✅ 이슈 연결과 제목 규칙을 지켰어요."
+            echo "✅ 이슈 연결, 제목, 커밋 메시지 규칙을 지켰어요."
           fi
           exit "$failed"
