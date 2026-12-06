@@ -82,7 +82,11 @@ export default function TopicScreen() {
               <TopicCard today={today} now={now} />
               {!today.topic.mine ? (
                 // 날짜가 바뀌면 캔버스를 새로 시작
-                <DrawStep key={today.topic.date} topic={today.topic} />
+                <DrawStep
+                  key={today.topic.date}
+                  topic={today.topic}
+                  closed={now >= today.topic.deadline}
+                />
               ) : today.topic.revealed ? (
                 <RevealedStep topic={today.topic} toast={revealToast} />
               ) : (
@@ -108,7 +112,7 @@ function useCardWidth() {
 }
 
 /** 그리기 (Figma 131:2) */
-function DrawStep({ topic }: { topic: Topic }) {
+function DrawStep({ topic, closed }: { topic: Topic; closed: boolean }) {
   const size = useCanvasSize();
   const partner = usePartnerName();
   const canvas = useLocalStrokes();
@@ -180,9 +184,9 @@ function DrawStep({ topic }: { topic: Topic }) {
       />
 
       <Button
-        label="다 그렸어요, 제출하기"
+        label={closed ? '마감됐어요' : '다 그렸어요, 제출하기'}
         size="medium"
-        disabled={empty}
+        disabled={empty || closed}
         onPress={() => setConfirm('submit')}
       />
 
@@ -256,12 +260,10 @@ function WaitingStep({ topic, now }: { topic: Topic; now: number }) {
           accessibilityLabel={`${partner} 기다리는 중`}>
           <Doodle name="waiting" width={cardWidth * 0.8} />
           <AppText align="center" numberOfLines={1}>
-            {presence.online
-              ? `${josa(partner, '이', '가')} 그리는 중…`
-              : `${josa(partner, '을', '를')} 기다리는 중…`}
+            {`${josa(partner, '을', '를')} 기다리는 중…`}
           </AppText>
           <AppText variant="footnote" color="inkSecondary" align="center">
-            {`${partner} · 기다리는 중`}
+            {`${partner} · ${presence.online ? '접속 중' : '오프라인'}`}
           </AppText>
         </View>
       </View>
