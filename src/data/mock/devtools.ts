@@ -1,0 +1,75 @@
+/**
+ * 개발자 패널이 쓰는 목업 조작 (목업 전용). 서버 구현에는 없습니다.
+ */
+import { getClockOffset, now, setClockOffset } from '@/lib/clock';
+
+import { mockCoupleRepository } from './couple.repository';
+import { emptyDb, mutateDbNow, replaceDb } from './db';
+import {
+  isPartnerInCanvas,
+  partnerAcceptInvite,
+  partnerEnterCanvas,
+  partnerLeaveCanvas,
+  partnerSendDrawing,
+  partnerSendMessage,
+  partnerSetMood,
+  partnerSetOnline,
+  partnerSubmitTopic,
+  stopPartner,
+} from './partner';
+import { mockRealtime } from './realtime';
+import { MOCK_CODES, runScheduled } from './rules';
+import { createSampleDb } from './seed';
+
+export const mockDevtools = {
+  /** 테스트 초대 코드 */
+  testCodes: MOCK_CODES,
+
+  /** 온보딩을 건너뛰고 샘플 커플 상태로 시작 (시간 오프셋은 유지) */
+  async startSample() {
+    stopPartner();
+    await replaceDb(createSampleDb(now(), getClockOffset()));
+    mockRealtime.setPartnerPresence({ online: true, screen: 'home' });
+  },
+
+  /** 시간을 앞으로 돌리고, 그 사이 생긴 알림을 냄 */
+  async advanceTime(ms: number) {
+    const created = await mutateDbNow((db) => {
+      db.clockOffset += ms;
+      setClockOffset(db.clockOffset);
+      return runScheduled(db);
+    });
+    created.forEach((n) => mockRealtime.emit({ type: 'notification.new', notification: n }));
+  },
+
+  async resetTime() {
+    await mutateDbNow((db) => {
+      db.clockOffset = 0;
+      setClockOffset(0);
+    });
+  },
+
+  /** 모든 목업 데이터 지우기 */
+  async resetAll() {
+    stopPartner();
+    await replaceDb(emptyDb());
+    mockRealtime.setPartnerPresence({ online: true, screen: 'home' });
+  },
+
+  partner: {
+    /** 상대가 내 코드를 입력함. 내 코드가 없으면 먼저 만듦 */
+    async acceptInvite() {
+      await mockCoupleRepository.createInvite();
+      return partnerAcceptInvite();
+    },
+    sendMessage: () => partnerSendMessage(),
+    sendDrawing: partnerSendDrawing,
+    submitTopic: partnerSubmitTopic,
+    setMood: () => partnerSetMood(),
+    enterCanvas: partnerEnterCanvas,
+    leaveCanvas: partnerLeaveCanvas,
+    isInCanvas: isPartnerInCanvas,
+    setOnline: partnerSetOnline,
+    isOnline: () => mockRealtime.getPartnerPresence().online,
+  },
+};
