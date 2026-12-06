@@ -1,0 +1,60 @@
+name: 🐛 버그
+description: 의도와 다르게 동작하는 걸 고쳐요
+title: "🐛 "
+labels: ["🐛 bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🐞 앗, 뭔가 이상해요
+        다시 볼 수 있는 순서가 있으면 금방 고칠 수 있어요.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 😵 무슨 일이 있었나요?
+      placeholder: 날짜 선택 시트를 닫으면 선택한 날짜가 사라져요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 🔁 재현 순서
+      value: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 🙆 기대한 동작
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 📱 플랫폼
+      multiple: true
+      options:
+        - iOS
+        - Android
+        - 웹
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 🧪 실행 환경
+      placeholder: "Expo Go / iPhone 15 / iOS 19.1"
+
+  - type: textarea
+    id: media
+    attributes:
+      label: 📸 스크린샷·로그
+      description: 이미지는 끌어다 놓으면 올라가요.

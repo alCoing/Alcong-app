@@ -1,0 +1,41 @@
+name: 🚀 배포
+description: develop을 main으로 올려 배포해요
+title: "🚀 v"
+labels: ["🚀 release"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🎉 배포 준비
+        배포 PR은 `develop` → `main`으로 열고, 본문에 `Closes #이 이슈`를 적어 주세요.
+
+  - type: input
+    id: version
+    attributes:
+      label: 🏷️ 버전
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: changes
+    attributes:
+      label: 📦 담기는 변경
+      description: 머지된 PR 번호를 적어 주세요.
+      placeholder: |
+        - #4 커플 연결 화면
+        - #7 홈 D-day
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: ✅ 배포 전 확인
+      options:
+        - label: develop CI 통과
+          required: true
+        - label: iOS·Android 실기기 확인
+          required: true
+        - label: "`app.json` 버전 올림"
+        - label: 스토어 문구·스크린샷 확인

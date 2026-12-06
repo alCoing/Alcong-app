@@ -7,6 +7,8 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 - 서버·DB·API는 이 레포에서 만들지 않는다. 서버 연동은 10단계까지 미루고, 그 전에는 목업 데이터 계층(`src/data/mock`)을 쓴다.
 - 1~8단계는 Expo Go로 실행 가능해야 한다. Expo Go에 없는 네이티브 라이브러리를 추가하지 말 것.
 - 색·크기·간격은 `src/theme` 토큰을 쓰고, 글자는 `AppText`를 쓴다.
+- 작업은 이슈 → `develop`에서 브랜치 → PR 순서. PR 본문에 `Closes #이슈번호` 필수.
+- 커밋 메시지, PR 제목, 브랜치 이름에 개발 단계 번호("N단계")를 쓰지 않는다.
 
 ## Expo has changed — do not trust your training data
 
