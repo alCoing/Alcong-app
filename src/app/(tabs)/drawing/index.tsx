@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Alert, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -68,15 +68,27 @@ export default function DrawingScreen() {
 
   const empty = canvas.strokes.length === 0;
 
+  const failSend = (e: unknown) => {
+    console.warn('[drawing] 그림 보내기 실패', e);
+    setConfirm(null);
+    Alert.alert('그림을 보내지 못했어요', '잠시 후 다시 해 주세요.');
+  };
+
   const onSend = () => {
-    const image = renderStrokesToPng(canvas.strokes, canvasWidth, canvasHeight);
+    let image: string;
+    try {
+      image = renderStrokesToPng(canvas.strokes, canvasWidth, canvasHeight);
+    } catch (e) {
+      failSend(e);
+      return;
+    }
     send.mutate(image, {
       onSuccess: () => {
         setConfirm(null);
         canvas.clear();
         setSent(true);
       },
-      onError: () => setConfirm(null),
+      onError: failSend,
     });
   };
 

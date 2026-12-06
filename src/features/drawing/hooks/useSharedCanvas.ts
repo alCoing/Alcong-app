@@ -29,6 +29,11 @@ export function useSharedCanvas(canvasId: string | null) {
 
   const update = useCallback(
     (fn: (prev: Stroke[]) => Stroke[]) => {
+      if (qc.getQueryData(key) === undefined) {
+        // 처음 불러오는 중에 취소하면 저장된 선을 잃으므로, 캐시는 두고 바뀐 내용까지 다시 불러옴
+        void qc.invalidateQueries({ queryKey: key });
+        return;
+      }
       // 불러오는 중이던 옛 값이 방금 바꾼 값을 덮지 않도록
       void qc.cancelQueries({ queryKey: key });
       qc.setQueryData<Stroke[]>(key, (prev) => fn(prev ?? []));
