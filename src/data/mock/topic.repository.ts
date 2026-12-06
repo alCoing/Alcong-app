@@ -1,5 +1,5 @@
 import type { TopicRepository } from '@/data/repositories';
-import { now } from '@/lib/clock';
+import { MINUTE, now } from '@/lib/clock';
 import { addDays, dateKey } from '@/lib/date';
 import type { TopicDay } from '@/types';
 
@@ -15,6 +15,17 @@ import {
   toTopicDay,
   topicTitleOn,
 } from './rules';
+
+/** 콕 찌르기 간격 */
+export const POKE_INTERVAL_MS = 10 * MINUTE;
+
+// 목업이라 앱을 다시 켜면 초기화돼도 괜찮음
+let lastPokeAt = -Infinity;
+
+/** 테스트용 */
+export function resetPokeForTest() {
+  lastPokeAt = -Infinity;
+}
 
 export const mockTopicRepository: TopicRepository = {
   getToday: () =>
@@ -60,5 +71,17 @@ export const mockTopicRepository: TopicRepository = {
       if (!hasCouple(db)) return null;
       const e = db.topics[date];
       return e ? toTopic(e) : null;
+    }),
+
+  poke: () =>
+    readDb((db) => {
+      requireCouple(db);
+      const t = now();
+      if (t - lastPokeAt < POKE_INTERVAL_MS) {
+        return { ok: false as const, retryAt: lastPokeAt + POKE_INTERVAL_MS };
+      }
+      // 실제로는 서버가 상대에게 푸시를 보냄. 목업에는 받는 기기가 없음
+      lastPokeAt = t;
+      return { ok: true as const };
     }),
 };

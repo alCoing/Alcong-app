@@ -29,6 +29,7 @@ import type {
   TodayTopic,
   Topic,
   TopicDay,
+  Timestamp,
   User,
   Who,
 } from '@/types';
@@ -71,6 +72,11 @@ export interface TopicRepository {
   /** `YYYY-MM` 한 달 기록 */
   getMonth(yyyyMM: string): Promise<TopicDay[]>;
   getByDate(date: DateKey): Promise<Topic | null>;
+  /**
+   * 아직 안 그린 상대를 콕 찌르기 (상대에게 알림). 너무 자주 못 보냄
+   * @returns 보냈으면 ok, 너무 일찍이면 다시 보낼 수 있는 시각
+   */
+  poke(): Promise<{ ok: true } | { ok: false; retryAt: Timestamp }>;
 }
 
 export interface DrawingRepository {

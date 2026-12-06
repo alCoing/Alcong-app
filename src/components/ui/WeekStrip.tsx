@@ -11,6 +11,8 @@ export type WeekDay = {
   /** 요일 글자 (수, 목 …) */
   label: string;
   state: WeekDayState;
+  /** 오늘이면 요일 글자를 강조 (완료한 오늘도) */
+  isToday?: boolean;
 };
 
 /** 오늘의 주제 7일 진행 표시 (Figma TopicCard 131:34 안: 40×40 원, 간격 8) */
@@ -33,7 +35,9 @@ export function WeekStrip({ days }: { days: readonly WeekDay[] }) {
               </>
             ) : null}
           </View>
-          <AppText variant="footnote" color={day.state === 'today' ? 'primary' : 'inkTertiary'}>
+          <AppText
+            variant="footnote"
+            color={day.state === 'today' || day.isToday ? 'primary' : 'inkTertiary'}>
             {day.label}
           </AppText>
         </View>

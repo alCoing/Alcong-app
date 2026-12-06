@@ -16,6 +16,8 @@ type Props = {
   marks: Record<string, DayMark>;
   /** 오늘 (기본: 실제 오늘) */
   today?: string;
+  /** 고른 날짜 — 진한 핑크로 칠함 (없으면 오늘을 칠함) */
+  selected?: string | null;
   onSelectDate?: (date: string) => void;
   onPrevMonth?: () => void;
   onNextMonth?: () => void;
@@ -32,12 +34,14 @@ export function MonthCalendar({
   month,
   marks,
   today,
+  selected,
   onSelectDate,
   onPrevMonth,
   onNextMonth,
 }: Props) {
   const first = dayjs(month).startOf('month');
   const todayKey = today ?? dayjs().format('YYYY-MM-DD');
+  const activeKey = selected ?? todayKey;
   const cells: (string | null)[] = [
     ...Array.from({ length: first.day() }, () => null),
     ...Array.from({ length: first.daysInMonth() }, (_, i) =>
@@ -87,7 +91,7 @@ export function MonthCalendar({
         {cells.map((date, i) => {
           if (!date) return <View key={`e${i}`} style={styles.dayCell} />;
           const mark = marks[date];
-          const isToday = date === todayKey;
+          const isActive = date === activeKey;
           const isFuture = date > todayKey;
           return (
             <Pressable
@@ -95,6 +99,7 @@ export function MonthCalendar({
               disabled={!onSelectDate || isFuture}
               onPress={() => onSelectDate?.(date)}
               accessibilityRole="button"
+              accessibilityState={{ selected: isActive }}
               accessibilityLabel={`${dayjs(date).format('M월 D일')}${mark === 'both' ? ', 둘 다 완료' : mark === 'one' ? ', 한 명만' : ''}`}
               style={styles.dayCell}>
               <View
@@ -102,10 +107,10 @@ export function MonthCalendar({
                   styles.marker,
                   mark === 'both' && styles.markerBoth,
                   mark === 'one' && styles.markerOne,
-                  isToday && styles.markerToday,
+                  isActive && styles.markerToday,
                 ]}>
-                {mark === 'both' || isToday ? <PencilTexture /> : null}
-                <AppText color={isToday ? 'white' : isFuture ? 'inkFaint' : 'ink'}>
+                {mark === 'both' || isActive ? <PencilTexture /> : null}
+                <AppText color={isActive ? 'white' : isFuture ? 'inkFaint' : 'ink'}>
                   {dayjs(date).date()}
                 </AppText>
               </View>

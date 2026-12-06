@@ -13,12 +13,14 @@ import { AppText } from '@/components/ui/AppText';
 import { PencilTexture } from '@/components/ui/PencilTexture';
 import { borderWidth, colors, radius, type ColorToken, type TypographyToken } from '@/theme';
 
-export type ButtonVariant = 'primary' | 'kakao' | 'apple' | 'outline';
+export type ButtonVariant = 'primary' | 'soft' | 'kakao' | 'apple' | 'outline';
 export type ButtonSize = 'large' | 'login' | 'half' | 'medium' | 'sheet' | 'dialog' | 'pill';
 
 const VARIANT: Record<ButtonVariant, { bg: ColorToken; text: ColorToken; texture: boolean }> = {
   /** 핑크 + 연필 텍스처 (그리기 →, 연결하기, 다음) */
   primary: { bg: 'primary', text: 'white', texture: true },
+  /** 연한 핑크 + 텍스처, 검정 글자 (콕 찌르기 138:171) */
+  soft: { bg: 'primaryLight', text: 'ink', texture: true },
   /** 카카오 노랑 + 텍스처 */
   kakao: { bg: 'kakao', text: 'ink', texture: true },
   /** 검정 + 텍스처 */

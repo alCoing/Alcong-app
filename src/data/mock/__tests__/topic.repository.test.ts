@@ -91,4 +91,22 @@ describe('목업 오늘의 주제', () => {
     expect(missed).toMatchObject({ revealed: false, partner: null });
     expect(await repo.topic.getByDate('2025-01-01')).toBeNull();
   });
+
+  it('마감이 지나면 한 명만 낸 그림도 기록에 보인다', async () => {
+    await mockDevtools.partner.submitTopic();
+    expect((await repo.topic.getByDate('2026-12-06'))?.partner?.image).toBeNull();
+
+    await mockDevtools.advanceTime(DAY);
+    const past = await repo.topic.getByDate('2026-12-06');
+    expect(past).toMatchObject({ revealed: false, mine: null });
+    expect(past?.partner?.image).toMatch(/^data:image\/svg\+xml/);
+  });
+
+  it('콕 찌르기는 10분에 한 번', async () => {
+    expect(await repo.topic.poke()).toEqual({ ok: true });
+    expect((await repo.topic.poke()).ok).toBe(false);
+
+    await mockDevtools.advanceTime(10 * 60 * 1000);
+    expect(await repo.topic.poke()).toEqual({ ok: true });
+  });
 });
