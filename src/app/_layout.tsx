@@ -11,11 +11,15 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createQueryClient, setupQueryFocus } from '@/data/queryClient';
 import { DevPanel } from '@/dev/DevPanel';
 import { useAppStep, type AppStep } from '@/features/auth/hooks/useAppStep';
+import { LockScreen } from '@/features/lock/components/LockScreen';
+import { loadLock, useLockStore, watchAppState } from '@/features/lock/store';
+import { NotificationBanner } from '@/features/notification/components/NotificationBanner';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { colors, fontFamily } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 setupQueryFocus();
+void loadLock();
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -54,21 +58,25 @@ const STEP_ROUTE: Record<Exclude<AppStep, 'loading'>, Href> = {
 function RootNavigator() {
   useRealtimeSync();
   const step = useAppStep();
+  const lockReady = useLockStore((s) => s.ready);
+  const locked = useLockStore((s) => s.locked);
+
+  useEffect(watchAppState, []);
 
   const prevStep = useRef<AppStep>('loading');
 
   useEffect(() => {
-    if (step === 'loading') return;
+    if (step === 'loading' || !lockReady) return;
     SplashScreen.hideAsync();
     // 화면을 보는 중에 단계가 바뀌면 (상대가 연결, 로그아웃 등) 새 단계 화면으로 보냄.
     // 처음 열 때는 딥링크(초대 링크)를 살리려고 이동하지 않고 Protected에 맡김
     const prev = prevStep.current;
     prevStep.current = step;
     if (prev !== 'loading' && prev !== step) router.replace(STEP_ROUTE[step]);
-  }, [step]);
+  }, [step, lockReady]);
 
   // 처음 저장된 세션을 읽는 동안은 스플래시를 유지
-  if (step === 'loading') return null;
+  if (step === 'loading' || !lockReady) return null;
   const redirectTo = STEP_ROUTE[step];
 
   return (
@@ -103,6 +111,8 @@ function RootNavigator() {
         <Stack.Screen name="invite/[code]" />
         <Stack.Screen name="dev/catalog" />
       </Stack>
+      {step === 'app' ? <NotificationBanner /> : null}
+      {step === 'app' && locked ? <LockScreen /> : null}
       {__DEV__ ? <DevPanel /> : null}
     </>
   );
