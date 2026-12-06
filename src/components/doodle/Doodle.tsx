@@ -7,6 +7,7 @@ import AttachSticker from '@/assets/images/doodles/attach-sticker.svg';
 import Disconnect from '@/assets/images/doodles/disconnect.svg';
 import EggArrived from '@/assets/images/doodles/egg-arrived.svg';
 import Logout from '@/assets/images/doodles/logout.svg';
+import OurPhoto from '@/assets/images/doodles/our-photo.svg';
 import Oops from '@/assets/images/doodles/oops.svg';
 import Thinking from '@/assets/images/doodles/thinking.svg';
 import Waiting from '@/assets/images/doodles/waiting.svg';
@@ -34,6 +35,8 @@ const DOODLES = {
   attachDrawing: { Svg: AttachDrawing, width: 60, height: 56 },
   /** 채팅 첨부: 스티커 (141:199) */
   attachSticker: { Svg: AttachSticker, width: 60, height: 56 },
+  /** 홈 우리 사진 자리 (130:70 아래) */
+  ourPhoto: { Svg: OurPhoto, width: 130, height: 96 },
 } satisfies Record<string, { Svg: FC<SvgProps>; width: number; height: number }>;
 
 export type DoodleName = keyof typeof DOODLES;
