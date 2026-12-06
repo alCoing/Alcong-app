@@ -171,7 +171,7 @@ export interface Message {
   author: Who;
   kind: MessageKind;
   text?: string;
-  /** 사진 URI */
+  /** 사진 URI. 그림 메시지는 그림 이미지 URI도 함께 담음 */
   image?: string;
   /** 스티커 id */
   sticker?: string;
