@@ -1,6 +1,9 @@
 import type { FC } from 'react';
 import type { SvgProps } from 'react-native-svg';
 
+import AttachDrawing from '@/assets/images/doodles/attach-drawing.svg';
+import AttachPhoto from '@/assets/images/doodles/attach-photo.svg';
+import AttachSticker from '@/assets/images/doodles/attach-sticker.svg';
 import Disconnect from '@/assets/images/doodles/disconnect.svg';
 import EggArrived from '@/assets/images/doodles/egg-arrived.svg';
 import Logout from '@/assets/images/doodles/logout.svg';
@@ -25,6 +28,12 @@ const DOODLES = {
   logout: { Svg: Logout, width: 140, height: 110 },
   /** 회원 탈퇴 확인 (143:921) */
   withdraw: { Svg: Withdraw, width: 140, height: 110 },
+  /** 채팅 첨부: 사진 (141:187) */
+  attachPhoto: { Svg: AttachPhoto, width: 60, height: 56 },
+  /** 채팅 첨부: 그림 (141:192) */
+  attachDrawing: { Svg: AttachDrawing, width: 60, height: 56 },
+  /** 채팅 첨부: 스티커 (141:199) */
+  attachSticker: { Svg: AttachSticker, width: 60, height: 56 },
 } satisfies Record<string, { Svg: FC<SvgProps>; width: number; height: number }>;
 
 export type DoodleName = keyof typeof DOODLES;

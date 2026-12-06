@@ -39,9 +39,17 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "주고받은 그림을 사진 앱에 저장하려면 사진 접근 권한이 필요해요.",
+          "photosPermission": "채팅에서 사진을 보내고 주고받은 그림을 저장하려면 사진 접근 권한이 필요해요.",
           "savePhotosPermission": "주고받은 그림을 사진 앱에 저장하려면 사진 추가 권한이 필요해요.",
           "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "채팅에서 사진을 보내고 주고받은 그림을 저장하려면 사진 접근 권한이 필요해요.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ],
