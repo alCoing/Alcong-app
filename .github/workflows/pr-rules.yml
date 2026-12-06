@@ -37,9 +37,9 @@ jobs:
             failed=1
           fi
 
-          # 3) 일반 머지라 커밋이 그대로 남으므로 커밋 메시지도 검사한다
+          # 3) 일반 머지라 커밋이 그대로 남으므로 커밋 메시지(제목과 본문)도 검사한다
           bad=$(gh api "repos/$REPO/pulls/$NUMBER/commits" --paginate \
-            --jq '.[] | "\(.sha[0:7]) \(.commit.message | split("\n")[0])"' \
+            --jq '.[] | .sha[0:7] as $sha | .commit.message | split("\n")[] | "\($sha) \(.)"' \
             | grep -E '[0-9]+[[:space:]]*단계' || true)
           if [ -n "$bad" ]; then
             echo "::error title=커밋 메시지에 단계 번호::아래 커밋 메시지에서 'N단계'를 빼 주세요."
