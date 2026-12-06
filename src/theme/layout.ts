@@ -22,8 +22,12 @@ export const radius = {
   card: 10,
   /** D-day 커버 */
   cardLarge: 12,
-  /** 큰 버튼 (로그인) */
+  /** 코드 입력 칸 */
+  input: 12,
+  /** 로그인 버튼, 입력창 */
   button: 14,
+  /** 화면 하단 큰 버튼, 초대 코드 카드 */
+  buttonLarge: 16,
   /** 탭바 */
   tabBar: 18,
   /** 알약 버튼, 말풍선, 스티키 */
@@ -34,7 +38,10 @@ export const radius = {
 /** 외곽선 두께 */
 export const borderWidth = {
   hairline: 1,
+  /** 점선, 비활성 버튼, 코드 입력 오류 */
   dashed: 1.5,
+  /** 포커스 */
+  focus: 2,
 } as const;
 
 /** 탭바 — Figma TabBar 130:162 */

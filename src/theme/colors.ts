@@ -34,6 +34,33 @@ export const colors = {
   primarySoft: '#FFE3EC',
   /** 연한 핑크 2 (상대 기분 원, 활성 탭 배경) */
   primaryPale: '#FFD9E5',
+  /** 중간 핑크 (세그먼트 탭 선택, 연속 스탬프, 상대 이름 칩) */
+  primaryLight: '#FFC2D6',
+  /** 배고픔 막대 */
+  hunger: '#F7A1BF',
+  /** 초록 (레벨 칩, 경험치 막대) */
+  leaf: '#7DBB6E',
+  /** 노랑 하이라이트 (선택된 펜 굵기) */
+  highlight: '#FFE36E',
+
+  /** 비활성 버튼 면 */
+  disabled: '#EFEFEF',
+  /** 비활성 버튼 외곽선, 바텀시트 손잡이 */
+  disabledLine: '#D4D6DB',
+  /** 목록 구분선 */
+  divider: '#E6E7EA',
+  /** 휠 선택기에서 선택 안 된 줄 */
+  pickerFaded: '#C4C6CC',
+  /** 읽지 않은 알림 배경 */
+  unread: '#FFFDF0',
+  /** 폴라로이드 안 사진 배경 (주제 기록) */
+  photo: '#F7F8FA',
+  /** 캔버스 모눈선 */
+  canvasGrid: '#E6EDF6',
+  /** 캔버스 안내 글자 */
+  canvasHint: '#B5BAC4',
+  /** 바텀시트·다이얼로그 뒤 어두운 막 (ink 45%) */
+  dim: 'rgba(35, 37, 43, 0.45)',
 
   white: '#FFFFFF',
   kakao: '#FEE500',

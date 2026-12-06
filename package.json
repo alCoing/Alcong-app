@@ -55,17 +55,23 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run typegen && tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "doctor": "npx expo-doctor",
     "test": "jest --passWithNoTests",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
+    "typegen": "expo customize tsconfig.json"
   },
   "private": true,
   "jest": {
     "preset": "jest-expo",
+    "setupFiles": [
+      "<rootDir>/test/setup.ts"
+    ],
     "moduleNameMapper": {
-      ".svg$": "<rootDir>/test/svgMock.js"
+      "\\.svg$": "<rootDir>/test/svgMock.js",
+      "^@/assets/(.*)$": "<rootDir>/assets/$1",
+      "^@/(.*)$": "<rootDir>/src/$1"
     }
   },
   "engines": {

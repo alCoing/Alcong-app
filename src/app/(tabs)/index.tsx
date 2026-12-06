@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { useTabBarInset } from '@/components/ui/TabBar';
 import { colors, spacing } from '@/theme';
 
@@ -48,6 +50,16 @@ export default function HomeScreen() {
         <AppText variant="subtitle" align="center">
           우리가 만난 지 97일
         </AppText>
+
+        {__DEV__ ? (
+          <Button
+            label="컴포넌트 카탈로그 (개발용)"
+            variant="outline"
+            size="medium"
+            onPress={() => router.push('/dev/catalog')}
+            style={{ marginTop: spacing.xxl }}
+          />
+        ) : null}
       </View>
     </SafeAreaView>
   );
