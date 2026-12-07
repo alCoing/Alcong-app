@@ -1,4 +1,4 @@
-import { resetDbForTest } from '@/data/mock/db';
+import { resetDbForTest, setFailReads } from '@/data/mock/db';
 import { stopPartner } from '@/data/mock/partner';
 import { resetPokeForTest } from '@/data/mock/topic.repository';
 
@@ -12,6 +12,7 @@ export function setupMockTest() {
       doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'],
     });
     await resetDbForTest();
+    setFailReads(false);
     resetPokeForTest();
   });
 

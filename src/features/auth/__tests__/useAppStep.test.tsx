@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { repositories } from '@/data';
+import { setFailReads } from '@/data/mock/db';
 import { useAppStep } from '@/features/auth/hooks/useAppStep';
 
 import { setupMockTest } from '../../../../test/mockTest';
@@ -61,5 +62,31 @@ describe('useAppStep — 단계별 화면 분기', () => {
     await waitFor(() => expect(result.current).toBe('login'));
     await next(() => repositories.auth.signIn('apple'));
     await waitFor(() => expect(result.current).toBe('coupleInfo'));
+  });
+
+  it('처음 불러오다 실패하면 로그인으로 보내지 않고 오류 단계에 둔다', async () => {
+    await repositories.auth.signIn('kakao');
+    setFailReads(true);
+    const { result } = await renderStep();
+    await waitFor(() => expect(result.current).toBe('error'));
+  });
+
+  it('오류 단계에서 다시 불러오기가 되면 원래 단계로 간다', async () => {
+    await repositories.auth.signIn('kakao');
+    setFailReads(true);
+    const { result, next } = await renderStep();
+    await waitFor(() => expect(result.current).toBe('error'));
+    setFailReads(false);
+    await next(async () => {});
+    await waitFor(() => expect(result.current).toBe('connect'));
+  });
+
+  it('한 번 불러온 뒤 다시 불러오기가 실패하면 지금 단계에 머문다', async () => {
+    await repositories.auth.signIn('kakao');
+    const { result, next } = await renderStep();
+    await waitFor(() => expect(result.current).toBe('connect'));
+    setFailReads(true);
+    await next(async () => {});
+    expect(result.current).toBe('connect');
   });
 });

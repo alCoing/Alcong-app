@@ -19,6 +19,7 @@ import Rug from '@/assets/images/room/rug.svg';
 import Sofa from '@/assets/images/room/sofa.svg';
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { PencilTexture } from '@/components/ui/PencilTexture';
 import { Sheet } from '@/components/ui/Sheet';
 import { StatBar } from '@/components/ui/StatBar';
@@ -39,7 +40,7 @@ const ITEM_ART: Record<string, FC<SvgProps>> = { rug: Rug, lamp: Lamp, sofa: Sof
 export default function PetScreen() {
   const bottomInset = useTabBarInset();
   const qc = useQueryClient();
-  const { data: pet, isLoading, refetch, isRefetching } = usePet();
+  const { data: pet, isError, refetch, isRefetching } = usePet();
   const { data: expToday } = useExpToday();
   const { data: items = [] } = useRoomItems();
   const { data: today } = useTodayTopic();
@@ -47,10 +48,14 @@ export default function PetScreen() {
   const care = useCare();
   const [viewer, setViewer] = useState<number | null>(null);
 
-  if (isLoading || !pet) {
+  if (!pet) {
     return (
       <SafeAreaView edges={['top']} style={[styles.container, styles.center]}>
-        <ActivityIndicator color={colors.primary} />
+        {isError ? (
+          <ErrorState retrying={isRefetching} onRetry={() => void refetch()} />
+        ) : (
+          <ActivityIndicator color={colors.primary} />
+        )}
       </SafeAreaView>
     );
   }

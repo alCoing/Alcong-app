@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { combineImagesToPngBase64 } from '@/components/canvas/image';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { MonthCalendar } from '@/components/ui/MonthCalendar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SignedPolaroid } from '@/components/ui/SignedPolaroid';
@@ -53,7 +54,12 @@ export default function TopicHistoryScreen() {
           onPrevMonth={() => moveMonth(-1)}
           onNextMonth={month < today.slice(0, 7) ? () => moveMonth(1) : undefined}
         />
-        {monthQuery.isLoading ? (
+        {monthQuery.isError && !monthQuery.data ? (
+          <ErrorState
+            retrying={monthQuery.isRefetching}
+            onRetry={() => void monthQuery.refetch()}
+          />
+        ) : monthQuery.isLoading ? (
           <ActivityIndicator color={colors.primary} />
         ) : selected ? (
           <DayCard date={selected} />
@@ -69,14 +75,16 @@ export default function TopicHistoryScreen() {
 
 /** 고른 날의 주제와 두 그림 (Figma Day Card 138:398) */
 function DayCard({ date }: { date: DateKey }) {
-  const { data: topic, isLoading } = useTopicByDate(date);
+  const { data: topic, isLoading, isError, refetch, isRefetching } = useTopicByDate(date);
 
   return (
     <View style={styles.dayCard}>
       <AppText variant="label" color="primary">
         {formatTopicDate(date)}
       </AppText>
-      {isLoading ? (
+      {isError && topic === undefined ? (
+        <ErrorState retrying={isRefetching} onRetry={() => void refetch()} />
+      ) : isLoading ? (
         <ActivityIndicator color={colors.primary} />
       ) : topic ? (
         <DayDetail topic={topic} />

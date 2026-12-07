@@ -23,6 +23,8 @@ import type {
   Who,
 } from '@/types';
 
+import { MockServerError } from './guards';
+
 const STORAGE_KEY = 'alcong.mock.db';
 const VERSION = 1;
 
@@ -211,10 +213,22 @@ function clone<T>(value: T): T {
   return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T);
 }
 
+let failReads = false;
+
+/** 개발자 패널: 읽기를 실패시켜 오류 화면을 확인 (메모리에만 둠) */
+export function setFailReads(value: boolean) {
+  failReads = value;
+}
+
+export function isFailingReads() {
+  return failReads;
+}
+
 /** 읽기 */
 export async function readDb<R>(fn: (db: MockDb) => R): Promise<R> {
   const d = await load();
   await delay();
+  if (failReads) throw new MockServerError('network', '서버에 연결하지 못했어요');
   return clone(fn(d));
 }
 

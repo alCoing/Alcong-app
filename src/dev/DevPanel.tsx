@@ -18,6 +18,7 @@ import { usePartnerPresence } from '@/hooks/useRealtimeSync';
 import { DAY, getClockOffset, HOUR, now } from '@/lib/clock';
 import { dateKey, formatDate } from '@/lib/date';
 import { dPlus } from '@/lib/dday';
+import { setSimulatedOffline, useNetworkStore } from '@/lib/network';
 import { formatTime } from '@/lib/time';
 import { borderWidth, colors, radius, spacing } from '@/theme';
 
@@ -78,6 +79,8 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
   };
 
   const offset = getClockOffset();
+  const failingReads = mockDevtools.failReads.get();
+  const simulatedOffline = useNetworkStore((st) => st.simulatedOffline);
   const partnerInCanvas = mockDevtools.partner.isInCanvas();
 
   return (
@@ -207,6 +210,26 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
               onPress={run(mockDevtools.resetTime)}
             />
           ) : null}
+        </Section>
+
+        <Section title="오류·연결">
+          <ActionButton
+            label={failingReads ? '불러오기 실패 흉내 끄기' : '불러오기 실패 흉내 켜기'}
+            disabled={busy}
+            onPress={run(() => mockDevtools.failReads.set(!failingReads))}
+          />
+          <ActionButton
+            label="캐시 비우고 처음부터 다시 불러오기"
+            disabled={busy}
+            onPress={() => {
+              void qc.resetQueries();
+            }}
+          />
+          <ActionButton
+            label={simulatedOffline ? '오프라인 흉내 끄기' : '오프라인 흉내 켜기'}
+            disabled={busy}
+            onPress={run(() => setSimulatedOffline(!simulatedOffline))}
+          />
         </Section>
 
         <Section title="기타">

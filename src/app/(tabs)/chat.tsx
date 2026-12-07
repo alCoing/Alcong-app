@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { PencilTexture } from '@/components/ui/PencilTexture';
 import { useTabBarInset } from '@/components/ui/TabBar';
 import { realtime } from '@/data';
@@ -38,7 +39,16 @@ export default function ChatScreen() {
   const { data: couple } = useCouple();
   const presence = usePartnerPresence();
 
-  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useMessages();
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    isRefetching,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+  } = useMessages();
   const { pending, send, retry, discard } = useChatSender();
   const markRead = useMarkMessagesRead();
   const [attach, setAttach] = useState<AttachMode | null>(null);
@@ -163,6 +173,10 @@ export default function ChatScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         {isLoading ? (
           <ActivityIndicator color={colors.primary} style={styles.flex} />
+        ) : isError && !data ? (
+          <View style={[styles.flex, styles.center]}>
+            <ErrorState retrying={isRefetching} onRetry={() => void refetch()} />
+          </View>
         ) : (
           <FlatList
             inverted
@@ -228,6 +242,9 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  center: {
+    justifyContent: 'center',
   },
   header: {
     flexDirection: 'row',

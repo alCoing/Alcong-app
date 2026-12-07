@@ -31,6 +31,7 @@ import {
   TopicCard,
 } from '@/features/home/components/HomeCards';
 import { HomeHeader } from '@/features/home/components/HomeHeader';
+import { LoadFailedNotice } from '@/features/home/components/LoadFailedNotice';
 import { lastMessageText } from '@/features/home/text';
 import { MoodSheet } from '@/features/mood/components/MoodSheet';
 import { useSetMood, useTodayMood } from '@/features/mood/hooks/useMood';
@@ -56,15 +57,15 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [moodOpen, setMoodOpen] = useState(false);
 
-  const { data: me } = useMe();
+  const { data: me, isError: meFailed } = useMe();
   const { data: couple } = useCouple();
   const partnerName = usePartnerName();
   const { data: pet } = usePet();
-  const { data: today } = useTodayTopic();
-  const { data: mood } = useTodayMood();
+  const { data: today, isError: todayFailed } = useTodayTopic();
+  const { data: mood, isError: moodFailed } = useTodayMood();
   const setMood = useSetMood();
-  const { data: partnerDrawings } = useDrawings('partner');
-  const { data: messages } = useMessages();
+  const { data: partnerDrawings, isError: drawingsFailed } = useDrawings('partner');
+  const { data: messages, isError: messagesFailed } = useMessages();
   const unreadNotifs = useUnreadNotificationCount();
   const updatePhoto = useUpdateCouplePhoto();
   const care = useCare();
@@ -77,6 +78,14 @@ export default function HomeScreen() {
   const days = startedAt ? dPlus(startedAt, nowTs) : null;
   const next = startedAt ? (upcomingAnniversaries(startedAt, 1, nowTs)[0] ?? null) : null;
   const latestDrawing = partnerDrawings?.pages[0]?.items[0] ?? null;
+  // 한 번도 불러오지 못한 내용이 있으면 위에 안내 (다시 불러오다 실패한 건 이전 값을 그대로 보여 줌)
+  const loadFailed =
+    (meFailed && !me) ||
+    (todayFailed && !today) ||
+    (moodFailed && mood === undefined) ||
+    (drawingsFailed && !partnerDrawings) ||
+    (messagesFailed && !messages);
+
   const allMessages = messages?.pages.flatMap((p) => p.items) ?? [];
   const lastMessage = allMessages[0] ?? null;
   const unreadChat = allMessages.filter((m) => m.author === 'partner' && !m.readAt).length;
@@ -128,6 +137,8 @@ export default function HomeScreen() {
           />
         }>
         <HomeHeader dateLabel={formatTopicDate(todayKey)} unreadCount={unreadNotifs} />
+
+        {loadFailed ? <LoadFailedNotice retrying={refreshing} onRetry={onRefresh} /> : null}
 
         <DdayCover
           myName={me?.name ?? '나'}

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Sheet } from '@/components/ui/Sheet';
 import { useTabBarInset } from '@/components/ui/TabBar';
@@ -86,7 +87,9 @@ export default function DrawingHistoryScreen() {
           />
         )}
         ListEmptyComponent={
-          list.isLoading ? (
+          list.isError ? (
+            <ErrorState retrying={list.isRefetching} onRetry={() => void list.refetch()} />
+          ) : list.isLoading ? (
             <ActivityIndicator color={colors.primary} style={styles.loading} />
           ) : (
             <View style={styles.empty}>
