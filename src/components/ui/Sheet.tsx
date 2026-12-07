@@ -120,6 +120,7 @@ export function Sheet({ open, onClose, title, showClose = true, children }: Prop
         <KeyboardAvoidingView behavior="padding" style={styles.avoid} pointerEvents="box-none">
           <Animated.View
             accessibilityViewIsModal
+            onAccessibilityEscape={onClose}
             onLayout={(e) => sheetHeight.set(e.nativeEvent.layout.height)}
             style={[styles.sheet, { maxHeight: windowHeight - insets.top - TOP_GAP }, sheetStyle]}>
             <GestureDetector gesture={pan}>
