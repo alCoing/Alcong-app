@@ -63,9 +63,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dim,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: spacing.screen,
   },
   card: {
-    width: 326,
+    width: '100%',
+    maxWidth: 326,
     backgroundColor: colors.surface,
     borderRadius: 24,
     borderWidth: borderWidth.hairline,

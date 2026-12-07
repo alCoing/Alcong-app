@@ -106,9 +106,12 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 4,
   },
   box: {
     width: 52,
+    // 좁은 화면에서는 칸이 같이 줄어듦 (Figma 52)
+    flexShrink: 1,
     height: 62,
     alignItems: 'center',
     justifyContent: 'center',
