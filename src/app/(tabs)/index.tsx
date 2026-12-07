@@ -49,6 +49,9 @@ import { dPlus, upcomingAnniversaries } from '@/lib/dday';
 import { formatRemaining } from '@/lib/time';
 import { colors, spacing } from '@/theme';
 
+/** 불러오는 중인 문구 자리: "없다"고 말하지 않되 줄 높이는 유지 (줄바꿈 없는 공백) */
+const LOADING_TEXT = ' ';
+
 /** 홈 (Figma 130:70, 아래 137:2) */
 export default function HomeScreen() {
   const bottomInset = useTabBarInset();
@@ -202,7 +205,7 @@ export default function HomeScreen() {
                 ? `${partnerName}의 그림`
                 : partnerDrawings
                   ? '아직 그림이 없어요'
-                  : '00a0' // 불러오는 중: 없다고 말하지 않되 줄 높이는 유지
+                  : LOADING_TEXT
             }
             date={latestDrawing ? formatDate(dateKey(latestDrawing.createdAt)).slice(2) : undefined}
             size={half}
@@ -227,7 +230,7 @@ export default function HomeScreen() {
               ? lastMessageText(lastMessage)
               : messages
                 ? '첫 메시지를 보내 보세요'
-                : '00a0' // 불러오는 중: 줄 높이 유지
+                : LOADING_TEXT
           }
           unread={unreadChat}
           onPress={() => router.push('/chat')}
