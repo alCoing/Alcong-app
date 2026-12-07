@@ -61,8 +61,7 @@ export default function WidgetsScreen() {
         </AppText>
         {!widgetsSupported ? (
           <AppText variant="footnote" color="primary">
-            실제 위젯은 iOS 개발 빌드에서 홈 화면에 추가할 수 있어요. (Expo Go와 Android는 아직
-            미리보기만)
+            실제 위젯은 개발 빌드에서 홈 화면에 추가할 수 있어요. (Expo Go에서는 미리보기만)
           </AppText>
         ) : null}
 

@@ -97,8 +97,48 @@
                 ]
               },
               "android": null
+            },
+            {
+              "name": "AndroidAlcongSmall",
+              "displayName": "알콩",
+              "description": "상대가 그린 최신 그림과 우리가 만난 지 며칠인지 보여 줘요.",
+              "ios": null,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "none"
+              }
+            },
+            {
+              "name": "AndroidAlcongMedium",
+              "displayName": "알콩 (넓게)",
+              "description": "상대 그림, 우리가 만난 지 며칠인지, 펫을 함께 보여 줘요.",
+              "ios": null,
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "none"
+              }
+            },
+            {
+              "name": "AndroidTopic",
+              "displayName": "오늘의 주제",
+              "description": "오늘의 주제와 둘의 진행 상태를 보여 줘요.",
+              "ios": null,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "none"
+              }
             }
-          ]
+          ],
+          "enableAndroid": true
         }
       ]
     ],
