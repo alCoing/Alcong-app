@@ -29,6 +29,7 @@ export function Polaroid({ image, caption, date, size = 170, onPress, style }: P
       disabled={!onPress}
       onPress={onPress}
       accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={[caption.trim() || '폴라로이드', date].filter(Boolean).join(', ')}
       style={[styles.frame, { width: size, height: size, padding: inset }, style]}>
       <View style={[styles.photo, { height: 110 * scale }]}>
         {image ? (

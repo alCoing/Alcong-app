@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
+import { AppText, FONT_SCALE_MAX } from '@/components/ui/AppText';
 import { PencilTexture } from '@/components/ui/PencilTexture';
 import { borderWidth, colors, fontFamily, spacing, typography } from '@/theme';
 
@@ -45,6 +45,7 @@ export function ChatInput({ attachOpen, onToggleAttach, onFocus, onSend }: Props
         onChangeText={setText}
         onFocus={onFocus}
         placeholder="메시지 보내기…"
+        maxFontSizeMultiplier={FONT_SCALE_MAX.normal}
         placeholderTextColor={colors.inkFaint}
         multiline
         maxLength={MAX_LENGTH}

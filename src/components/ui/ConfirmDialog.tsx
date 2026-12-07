@@ -42,7 +42,13 @@ export function ConfirmDialog({
       statusBarTranslucent
       onRequestClose={onCancel}>
       <View style={styles.backdrop}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onCancel} accessibilityLabel="닫기" />
+        {/* 바깥 막: 화면 읽기에서는 빼고 창 안 버튼으로 닫음 */}
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onCancel}
+          accessible={false}
+          importantForAccessibility="no"
+        />
         <View style={styles.card} accessibilityViewIsModal>
           {doodle ? (
             <View style={styles.doodle}>

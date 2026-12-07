@@ -10,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
+import { AppText, FONT_SCALE_MAX } from '@/components/ui/AppText';
 import { borderWidth, colors, fontFamily, radius, typography } from '@/theme';
 
 type Props = Omit<TextInputProps, 'style'> & {
@@ -57,9 +57,18 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
         disabled={!onPressField}
         onPress={onPressField}
         accessibilityRole={onPressField ? 'button' : undefined}
+        accessibilityLabel={
+          onPressField
+            ? [label, value || inputProps.placeholder].filter(Boolean).join(', ')
+            : undefined
+        }
         style={[styles.box, (focused || error) && styles.boxActive]}>
         <TextInput
           ref={ref}
+          // 위에 보이는 라벨과 안내 문구를 화면 읽기에 연결
+          accessibilityLabel={label}
+          accessibilityHint={error ?? helper}
+          maxFontSizeMultiplier={FONT_SCALE_MAX.normal}
           {...inputProps}
           value={value}
           maxLength={maxLength}

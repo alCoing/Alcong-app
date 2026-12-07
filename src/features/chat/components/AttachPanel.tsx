@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { Doodle, type DoodleName } from '@/components/doodle/Doodle';
 import { AppText } from '@/components/ui/AppText';
 import { PencilTexture } from '@/components/ui/PencilTexture';
+import { formatDrawingDateTime } from '@/features/drawing/format';
 import { useDrawings } from '@/features/drawing/hooks/useDrawings';
 import { borderWidth, colors, spacing } from '@/theme';
 import type { Drawing } from '@/types';
@@ -161,7 +162,7 @@ function DrawingPicker({ onBack, onSend }: { onBack: () => void; onSend: (d: Dra
               <Pressable
                 key={d.id}
                 accessibilityRole="button"
-                accessibilityLabel="그림"
+                accessibilityLabel={`${d.author === 'me' ? '내가 그린' : '받은'} 그림, ${formatDrawingDateTime(d.createdAt)}`}
                 accessibilityState={{ selected: on }}
                 onPress={() => setSelectedId(on ? null : d.id)}
                 style={[styles.drawing, on && styles.drawingOn]}>

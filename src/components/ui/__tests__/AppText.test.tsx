@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { AppText } from '@/components/ui/AppText';
+import { AppText, FONT_SCALE_MAX, maxFontScaleFor } from '@/components/ui/AppText';
 import { colors, fontFamily, typography } from '@/theme';
 
 describe('AppText', () => {
@@ -25,5 +25,24 @@ describe('AppText', () => {
       color: colors.primary,
       fontSize: typography.title.fontSize,
     });
+  });
+
+  it('큰 글자는 시스템 글자 확대를 조금만, 본문은 더 많이 따른다', () => {
+    expect(maxFontScaleFor('hero')).toBe(FONT_SCALE_MAX.large);
+    expect(maxFontScaleFor('dialogTitle')).toBe(FONT_SCALE_MAX.large);
+    expect(maxFontScaleFor('headline')).toBe(FONT_SCALE_MAX.normal);
+    expect(maxFontScaleFor('body')).toBe(FONT_SCALE_MAX.normal);
+  });
+
+  it('variant에 맞는 확대 상한을 넣고, props로 덮어쓸 수 있다', async () => {
+    await render(
+      <>
+        <AppText variant="pageTitle">제목</AppText>
+        <AppText maxFontSizeMultiplier={2}>본문</AppText>
+      </>,
+    );
+
+    expect(screen.getByText('제목').props.maxFontSizeMultiplier).toBe(FONT_SCALE_MAX.large);
+    expect(screen.getByText('본문').props.maxFontSizeMultiplier).toBe(2);
   });
 });
