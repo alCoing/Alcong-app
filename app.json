@@ -10,7 +10,10 @@
     "backgroundColor": "#FAF8F5",
     "ios": {
       "bundleIdentifier": "com.alcong.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.alcong.app",
@@ -41,7 +44,10 @@
         {
           "photosPermission": "채팅에서 사진을 보내고 주고받은 그림을 저장하려면 사진 접근 권한이 필요해요.",
           "savePhotosPermission": "주고받은 그림을 사진 앱에 저장하려면 사진 추가 권한이 필요해요.",
-          "isAccessMediaLocationEnabled": false
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": [
+            "photo"
+          ]
         }
       ],
       [
@@ -99,6 +105,29 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.alcong.app.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.alcong.app"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "3f8bdc81-9683-446c-b578-a081f7ab6e17"
+      }
+    },
+    "owner": "koreahghg"
   }
 }
