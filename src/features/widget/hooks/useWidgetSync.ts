@@ -7,7 +7,7 @@ import { usePet } from '@/features/pet/hooks/usePet';
 import { useTodayTopic } from '@/features/topic/hooks/useTopic';
 import { now } from '@/lib/clock';
 
-import { pushWidgets, widgetsSupported, type WidgetInput } from '../sync';
+import { clearWidgets, pushWidgets, widgetsSupported, type WidgetInput } from '../sync';
 
 /** 위젯 값이 같으면 다시 쓰지 않음 (그림 파일 쓰기와 위젯 갱신 횟수를 아끼려고) */
 let lastKey = '';
@@ -52,5 +52,13 @@ export function useWidgetSync() {
 /** 루트에 두는 빈 컴포넌트 (조건부로 훅을 쓰려고) */
 export function WidgetSync() {
   useWidgetSync();
+  // 앱 단계를 벗어나면 (로그아웃, 연결 해제, 탈퇴) 위젯을 비움
+  useEffect(
+    () => () => {
+      lastKey = '';
+      clearWidgets().catch(() => {});
+    },
+    [],
+  );
   return null;
 }

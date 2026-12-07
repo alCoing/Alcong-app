@@ -1,4 +1,4 @@
-import { ProgressView, Text, VStack } from '@expo/ui/swift-ui';
+import { AccessoryWidgetBackground, ProgressView, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import { containerBackground, font, lineLimit, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
@@ -36,17 +36,19 @@ const LockWidget = createWidget<WidgetProps>(
       );
     }
 
+    // 원형: 회색 원 바탕 위에 D+N (Figma 잠금화면 원형)
     return (
-      <VStack
-        spacing={0}
-        modifiers={[containerBackground('clear', 'widget'), widgetURL('alcong:///')]}>
-        <Text modifiers={[font({ size: 20, weight: 'bold' })]}>
-          {props.days === null ? '♥' : String(props.days)}
-        </Text>
-        <Text modifiers={[font({ size: 10 })]}>
-          {props.days === null ? '알콩' : `D+${props.days}`}
-        </Text>
-      </VStack>
+      <ZStack modifiers={[containerBackground('clear', 'widget'), widgetURL('alcong:///')]}>
+        <AccessoryWidgetBackground />
+        <VStack spacing={0}>
+          <Text modifiers={[font({ size: 20, weight: 'bold' })]}>
+            {props.days === null ? '♥' : String(props.days)}
+          </Text>
+          <Text modifiers={[font({ size: 10 })]}>
+            {props.days === null ? '알콩' : `D+${props.days}`}
+          </Text>
+        </VStack>
+      </ZStack>
     );
   },
   EMPTY_WIDGET_PROPS,

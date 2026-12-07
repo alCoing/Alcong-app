@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import type { PetSpecies } from '@/types';
 
 import { PET_IMAGES } from '../pet/display';
-import { buildWidgetTimeline, type WidgetSource } from './data';
+import { buildWidgetTimeline, EMPTY_WIDGET_PROPS, type WidgetSource } from './data';
 
 /**
  * 위젯을 쓸 수 있는지. Expo Go에는 위젯 네이티브 모듈이 없고,
@@ -37,4 +37,11 @@ export async function pushWidgets(input: WidgetInput, ts: number) {
     native.saveWidgetImage(input.topicDrawing, 'topic-drawing'),
   ]);
   native.updateWidgets(buildWidgetTimeline({ ...input, images: { pet, drawing, topic } }, ts));
+}
+
+/** 로그아웃·연결 해제 뒤 위젯을 처음 상태로 (지난 커플의 그림과 D+N이 남지 않게) */
+export async function clearWidgets() {
+  if (!widgetsSupported) return;
+  const native = await import('./native');
+  native.updateWidgets([{ date: new Date(), props: EMPTY_WIDGET_PROPS }]);
 }
