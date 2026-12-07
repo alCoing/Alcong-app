@@ -307,7 +307,6 @@ export default function CatalogScreen() {
 
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="준호님 애칭">
         <TextField
-          inSheet
           value={sheetNickname}
           onChangeText={setSheetNickname}
           maxLength={10}

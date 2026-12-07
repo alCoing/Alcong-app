@@ -1,4 +1,3 @@
-import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { forwardRef, useState } from 'react';
 import {
   Pressable,
@@ -24,8 +23,6 @@ type Props = Omit<TextInputProps, 'style'> & {
   showCounter?: boolean;
   /** 입력 대신 눌러서 여는 필드 (날짜 선택 등). 지정하면 키보드가 뜨지 않음 */
   onPressField?: () => void;
-  /** 바텀시트 안에서 쓸 때 켜기 (키보드가 시트를 밀어 올림) */
-  inSheet?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -40,7 +37,6 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
     error,
     showCounter = true,
     onPressField,
-    inSheet = false,
     maxLength,
     value = '',
     style,
@@ -51,7 +47,6 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
   ref,
 ) {
   const [focused, setFocused] = useState(false);
-  const Input = inSheet ? BottomSheetTextInput : TextInput;
   const counter = showCounter && maxLength ? `${[...value].length}/${maxLength}` : null;
 
   return (
@@ -63,8 +58,8 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
         onPress={onPressField}
         accessibilityRole={onPressField ? 'button' : undefined}
         style={[styles.box, (focused || error) && styles.boxActive]}>
-        <Input
-          ref={ref as never}
+        <TextInput
+          ref={ref}
           {...inputProps}
           value={value}
           maxLength={maxLength}
