@@ -72,7 +72,6 @@ function TextEditBody({
   return (
     <>
       <TextField
-        inSheet
         autoFocus
         value={text}
         onChangeText={setText}

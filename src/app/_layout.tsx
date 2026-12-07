@@ -1,4 +1,3 @@
-import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { router, Stack, type Href } from 'expo-router';
@@ -32,10 +31,8 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <BottomSheetModalProvider>
-            <StatusBar style="dark" />
-            {fontsLoaded || fontError ? <RootNavigator /> : null}
-          </BottomSheetModalProvider>
+          <StatusBar style="dark" />
+          {fontsLoaded || fontError ? <RootNavigator /> : null}
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
