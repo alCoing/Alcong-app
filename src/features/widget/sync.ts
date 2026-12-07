@@ -6,12 +6,10 @@ import type { PetSpecies } from '@/types';
 import { PET_IMAGES } from '../pet/display';
 import { buildWidgetTimeline, EMPTY_WIDGET_PROPS, type WidgetSource } from './data';
 
-/**
- * 위젯을 쓸 수 있는지. Expo Go에는 위젯 네이티브 모듈이 없고,
- * Android 위젯은 아직 만들지 않았습니다 (expo-widgets의 Android 지원은 enableAndroid로 따로 켬).
- */
+/** 위젯을 쓸 수 있는지. Expo Go에는 위젯 네이티브 모듈이 없어서 개발 빌드(iOS, Android)에서만 */
 export const widgetsSupported =
-  Platform.OS === 'ios' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+  (Platform.OS === 'ios' || Platform.OS === 'android') &&
+  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 
 export type WidgetInput = Omit<WidgetSource, 'images'> & {
   species: PetSpecies | null;
