@@ -50,7 +50,7 @@ import { formatRemaining } from '@/lib/time';
 import { colors, spacing } from '@/theme';
 
 /** 불러오는 중인 문구 자리: "없다"고 말하지 않되 줄 높이는 유지 (줄바꿈 없는 공백) */
-const LOADING_TEXT = ' ';
+const LOADING_TEXT = String.fromCharCode(0xa0);
 
 /** 홈 (Figma 130:70, 아래 137:2) */
 export default function HomeScreen() {
