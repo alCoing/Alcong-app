@@ -16,6 +16,8 @@ type Props = {
   pet: Pet;
   /** 벽 액자에 걸 그림 (왼쪽부터) */
   frames: readonly string[];
+  /** 걸 그림이 하나도 없을 때 (불러온 뒤에만 켜기) 첫 액자 자리에 안내 */
+  emptyWall?: boolean;
   items: readonly RoomItem[];
   bounceKey: number;
   onPressFrame: (index: number) => void;
@@ -34,7 +36,7 @@ const FURNITURE: Record<string, { Svg: FC<SvgProps>; left: number; top: number }
 };
 
 /** 콩떡의 방 (Figma 131:290): 줄무늬 벽, 액자, 바닥, 러그, 가구, 펫 */
-export function PetRoom({ pet, frames, items, bounceKey, onPressFrame }: Props) {
+export function PetRoom({ pet, frames, items, bounceKey, onPressFrame, emptyWall = false }: Props) {
   const { width: screenW } = useWindowDimensions();
   const width = Math.min(screenW - spacing.screen * 2, 480);
   const s = width / BASE_W;
@@ -73,6 +75,21 @@ export function PetRoom({ pet, frames, items, bounceKey, onPressFrame }: Props) 
           <Image source={image} style={styles.frameImage} contentFit="contain" />
         </Pressable>
       ))}
+
+      {emptyWall && frames.length === 0 ? (
+        <View
+          accessible
+          accessibilityLabel="빈 액자. 그림을 주고받으면 여기 걸려요"
+          style={[
+            styles.frame,
+            styles.emptyFrame,
+            { left: 39 * s, top: 27 * s, width: 70 * s, height: 70 * s, padding: 4 * s },
+          ]}>
+          <AppText variant="footnote" color="inkFaint" align="center" numberOfLines={3}>
+            그림을 주고받으면 여기 걸려요
+          </AppText>
+        </View>
+      ) : null}
 
       {has('rug') ? (
         <View
@@ -155,6 +172,12 @@ const styles = StyleSheet.create({
   },
   frameImage: {
     flex: 1,
+  },
+  emptyFrame: {
+    justifyContent: 'center',
+    borderStyle: 'dashed',
+    borderWidth: 1,
+    backgroundColor: colors.paper,
   },
   rug: {
     position: 'absolute',

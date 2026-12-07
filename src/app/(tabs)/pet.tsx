@@ -100,6 +100,7 @@ export default function PetScreen() {
         <PetRoom
           pet={pet}
           frames={frames}
+          emptyWall={!!drawings}
           items={items}
           bounceKey={care.bounceKey}
           onPressFrame={setViewer}
@@ -130,7 +131,7 @@ export default function PetScreen() {
               경험치 얻는 법
             </AppText>
             <AppText variant="callout" color="inkSecondary">
-              {`오늘 ${expToday?.gained ?? 0}/${expToday?.cap ?? 150}`}
+              {expToday ? `오늘 ${expToday.gained}/${expToday.cap}` : ''}
             </AppText>
           </View>
           {EXP_GUIDE.map((g) => (
