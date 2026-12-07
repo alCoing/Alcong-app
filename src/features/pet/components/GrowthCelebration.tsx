@@ -39,7 +39,8 @@ export function GrowthCelebration() {
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => setOpen(false)}
-          accessibilityLabel="닫기"
+          accessible={false}
+          importantForAccessibility="no"
         />
         <Animated.View entering={ZoomIn.springify()} style={styles.card}>
           <AppText variant="dialogTitle" align="center" accessibilityRole="header">
