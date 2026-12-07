@@ -8,6 +8,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Chip } from '@/components/ui/Chip';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DatePickerSheet } from '@/components/ui/DatePickerSheet';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { ListGroup, ListRow, SectionHeader } from '@/components/ui/List';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Toggle } from '@/components/ui/Toggle';
@@ -30,7 +31,7 @@ import {
 import { formatAlarmTime } from '@/features/settings/time';
 import { formatDate } from '@/lib/date';
 import { josa } from '@/lib/text';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 import type { NotifKind, Provider } from '@/types';
 
 const PROVIDER_LABEL: Record<Provider, string> = {
@@ -72,9 +73,11 @@ const onFail = (title: string) => () => Alert.alert(title, '잠시 뒤에 다시
 
 /** 설정 (Figma 143:2, 143:122, 시트 143:242·143:373, 다이얼로그 143:504·143:657·143:799) */
 export default function SettingsScreen() {
-  const { data: me } = useMe();
+  const meQuery = useMe();
+  const me = meQuery.data;
   const { data: couple } = useCouple();
-  const { data: settings } = useNotificationSettings();
+  const settingsQuery = useNotificationSettings();
+  const settings = settingsQuery.data;
   const partnerName = usePartnerName();
   const lockEnabled = useLockStore((s) => s.enabled);
 
@@ -92,9 +95,20 @@ export default function SettingsScreen() {
   const [pinMode, setPinMode] = useState<PinSetupMode | null>(null);
 
   if (!me || !settings) {
+    const failed = (meQuery.isError && !me) || (settingsQuery.isError && !settings);
     return (
       <SafeAreaView style={[styles.container, styles.center]}>
-        <ActivityIndicator />
+        {failed ? (
+          <ErrorState
+            retrying={meQuery.isRefetching || settingsQuery.isRefetching}
+            onRetry={() => {
+              void meQuery.refetch();
+              void settingsQuery.refetch();
+            }}
+          />
+        ) : (
+          <ActivityIndicator color={colors.primary} />
+        )}
       </SafeAreaView>
     );
   }

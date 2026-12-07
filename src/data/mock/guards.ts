@@ -5,7 +5,7 @@ import type { MockDb } from './db';
 /** 목업 서버 오류. 서버 연동 뒤에는 서버 오류 코드로 바뀝니다 */
 export class MockServerError extends Error {
   constructor(
-    public code: 'unauthorized' | 'noCouple' | 'conflict' | 'notFound',
+    public code: 'unauthorized' | 'noCouple' | 'conflict' | 'notFound' | 'network',
     message: string,
   ) {
     super(message);

@@ -16,6 +16,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { PencilTexture } from '@/components/ui/PencilTexture';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SignedPolaroid } from '@/components/ui/SignedPolaroid';
@@ -41,7 +42,7 @@ const COLUMN_GAP = 18;
 export default function TopicScreen() {
   const bottomInset = useTabBarInset();
   const qc = useQueryClient();
-  const { data: today, isLoading } = useTodayTopic();
+  const { data: today, isError, refetch, isRefetching } = useTodayTopic();
   const now = useNow();
 
   // 보고 있는 동안 공개되면 토스트 (내가 마지막으로 내도, 상대가 마지막으로 내도 옴)
@@ -75,8 +76,12 @@ export default function TopicScreen() {
           }
         />
         <View style={styles.body}>
-          {isLoading || !today ? (
-            <ActivityIndicator color={colors.primary} style={styles.loading} />
+          {!today ? (
+            isError ? (
+              <ErrorState retrying={isRefetching} onRetry={() => void refetch()} />
+            ) : (
+              <ActivityIndicator color={colors.primary} style={styles.loading} />
+            )
           ) : (
             <>
               <TopicCard today={today} now={now} />

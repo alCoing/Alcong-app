@@ -4,7 +4,7 @@
 import { getClockOffset, now, setClockOffset } from '@/lib/clock';
 
 import { mockCoupleRepository } from './couple.repository';
-import { emptyDb, mutateDbNow, replaceDb } from './db';
+import { emptyDb, isFailingReads, mutateDbNow, replaceDb, setFailReads } from './db';
 import {
   isPartnerInCanvas,
   partnerAcceptInvite,
@@ -48,6 +48,9 @@ export const mockDevtools = {
       setClockOffset(0);
     });
   },
+
+  /** 불러오기 실패 흉내 (오류 화면 확인용) */
+  failReads: { get: isFailingReads, set: setFailReads },
 
   /** 모든 목업 데이터 지우기 */
   async resetAll() {

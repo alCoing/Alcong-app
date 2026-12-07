@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { NotifIcon } from '@/features/notification/components/NotifIcon';
 import {
@@ -26,7 +27,7 @@ import type { Notif } from '@/types';
 
 /** 알림 (Figma 137:336) */
 export default function NotificationsScreen() {
-  const { data, isLoading, refetch, isRefetching } = useNotifications();
+  const { data, isLoading, isError, refetch, isRefetching } = useNotifications();
   const markAllRead = useMarkAllNotificationsRead();
   const nowTs = useNow();
   const hasUnread = useRef(false);
@@ -69,9 +70,13 @@ export default function NotificationsScreen() {
           }
           renderItem={({ item }) => <NotifRow item={item} nowTs={nowTs} onPress={open} />}
           ListEmptyComponent={
-            <AppText color="inkSecondary" align="center" style={styles.footer}>
-              아직 알림이 없어요
-            </AppText>
+            isError ? (
+              <ErrorState retrying={isRefetching} onRetry={() => void refetch()} />
+            ) : (
+              <AppText color="inkSecondary" align="center" style={styles.footer}>
+                아직 알림이 없어요
+              </AppText>
+            )
           }
           ListFooterComponent={
             data && data.length > 0 ? (
