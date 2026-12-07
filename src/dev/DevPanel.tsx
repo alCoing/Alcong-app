@@ -79,7 +79,8 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
   };
 
   const offset = getClockOffset();
-  const failingReads = mockDevtools.failReads.get();
+  // 모듈 변수라 렌더 중에 읽으면 React Compiler가 값을 고정할 수 있어서 상태로 들고 있음
+  const [failingReads, setFailingReads] = useState(mockDevtools.failReads.get);
   const simulatedOffline = useNetworkStore((st) => st.simulatedOffline);
   const partnerInCanvas = mockDevtools.partner.isInCanvas();
 
@@ -216,7 +217,10 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
           <ActionButton
             label={failingReads ? '불러오기 실패 흉내 끄기' : '불러오기 실패 흉내 켜기'}
             disabled={busy}
-            onPress={run(() => mockDevtools.failReads.set(!failingReads))}
+            onPress={run(() => {
+              mockDevtools.failReads.set(!failingReads);
+              setFailingReads(!failingReads);
+            })}
           />
           <ActionButton
             label="캐시 비우고 처음부터 다시 불러오기"

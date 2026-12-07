@@ -10,7 +10,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/components/ui/ErrorState';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
-
 import { createQueryClient, setupQueryFocus } from '@/data/queryClient';
 import { DevPanel } from '@/dev/DevPanel';
 import { useAppStep, type AppStep } from '@/features/auth/hooks/useAppStep';
