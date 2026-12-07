@@ -71,6 +71,12 @@ export const colors = {
   roomFloor: '#F3DCE1',
   /** 방에 깐 동그란 러그 */
   rug: '#F7B8CC',
+  /** 위젯 미리보기를 담는 연보라 판 (142:131) */
+  widgetTray: '#F3F1FA',
+  /** 잠금화면 미리보기 바탕 */
+  lockScreen: '#2B2D33',
+  /** 잠금화면 위젯 칸 */
+  lockTile: 'rgba(255, 255, 255, 0.18)',
   /** 바텀시트·다이얼로그 뒤 어두운 막 (ink 45%) */
   dim: 'rgba(35, 37, 43, 0.45)',
 
