@@ -198,7 +198,11 @@ export default function HomeScreen() {
           <Polaroid
             image={latestDrawing?.image ?? null}
             caption={
-              latestDrawing ? `${partnerName}의 그림` : partnerDrawings ? '아직 그림이 없어요' : '' // 불러오는 중에는 없다고 말하지 않음
+              latestDrawing
+                ? `${partnerName}의 그림`
+                : partnerDrawings
+                  ? '아직 그림이 없어요'
+                  : '00a0' // 불러오는 중: 없다고 말하지 않되 줄 높이는 유지
             }
             date={latestDrawing ? formatDate(dateKey(latestDrawing.createdAt)).slice(2) : undefined}
             size={half}
@@ -219,7 +223,11 @@ export default function HomeScreen() {
           partnerName={partnerName}
           partnerPhoto={couple?.partner.photo ?? null}
           last={
-            lastMessage ? lastMessageText(lastMessage) : messages ? '첫 메시지를 보내 보세요' : '' // 불러오는 중
+            lastMessage
+              ? lastMessageText(lastMessage)
+              : messages
+                ? '첫 메시지를 보내 보세요'
+                : '00a0' // 불러오는 중: 줄 높이 유지
           }
           unread={unreadChat}
           onPress={() => router.push('/chat')}
