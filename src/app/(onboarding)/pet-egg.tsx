@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -26,7 +26,11 @@ const CRACK_MS = 1200;
  * 알이 천천히 흔들리다가, "알 깨우기"나 알을 누르면 빠르게 흔들린 뒤 부화합니다.
  * 부화하면 이름 짓기 화면으로 넘어가고, 거기서 어떤 콩인지 보여 줍니다.
  */
+/** 알 도착 손그림의 Figma 폭. 좁은 화면에서는 내용 폭에 맞춰 줄임 */
+const EGG_WIDTH = 362;
+
 export default function PetEggScreen() {
+  const { width: screenW } = useWindowDimensions();
   const partner = useCouple().data?.partner.name ?? '';
   const hatch = useHatchPet();
   const [cracking, setCracking] = useState(false);
@@ -82,7 +86,7 @@ export default function PetEggScreen() {
           accessibilityLabel="알 두드리기"
           accessibilityHint="알을 깨워요">
           <Animated.View style={eggStyle}>
-            <Doodle name="eggArrived" />
+            <Doodle name="eggArrived" width={Math.min(EGG_WIDTH, screenW - spacing.screen * 2)} />
           </Animated.View>
         </Pressable>
         <AppText variant="input" color="inkTertiary" align="center">

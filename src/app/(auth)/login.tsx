@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
@@ -15,6 +15,9 @@ const CHARACTERS: { species: PetSpecies; width: number; height: number }[] = [
   { species: 'alcong', width: 110, height: 140 },
   { species: 'kongkong', width: 112, height: 106 },
 ];
+const CHARACTERS_WIDTH = CHARACTERS.reduce((sum, c) => sum + c.width, 0);
+const CHARACTERS_PADDING = spacing.lg;
+const CHARACTERS_MIN_GAP = spacing.xs;
 
 const PROVIDERS: { provider: Provider; label: string; variant: 'kakao' | 'apple' | 'outline' }[] = [
   { provider: 'kakao', label: '카카오로 시작하기', variant: 'kakao' },
@@ -27,6 +30,12 @@ const PROVIDERS: { provider: Provider; label: string; variant: 'kakao' | 'apple'
  * 지금은 목업 로그인입니다. 실제 소셜 로그인은 서버 연동 때 붙입니다.
  */
 export default function LoginScreen() {
+  // 세 캐릭터가 Figma(402 폭) 크기로 다 들어가지 않는 좁은 화면에서는 같이 줄임
+  const { width: screenW } = useWindowDimensions();
+  const charScale = Math.min(
+    1,
+    (screenW - CHARACTERS_PADDING * 2 - CHARACTERS_MIN_GAP * 2) / CHARACTERS_WIDTH,
+  );
   const signIn = useSignIn();
 
   return (
@@ -56,7 +65,7 @@ export default function LoginScreen() {
             <View key={species} style={styles.character}>
               <Image
                 source={PET_SPECIES[species].image}
-                style={{ width, height }}
+                style={{ width: width * charScale, height: height * charScale }}
                 contentFit="contain"
                 accessibilityIgnoresInvertColors
               />
@@ -124,7 +133,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: CHARACTERS_PADDING,
   },
   character: {
     alignItems: 'center',
