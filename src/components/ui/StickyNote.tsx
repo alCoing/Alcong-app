@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
+import { SketchBorder } from '@/components/ui/SketchBorder';
 import { AppText } from '@/components/ui/AppText';
-import { borderWidth, colors, radius } from '@/theme';
+import { colors, radius } from '@/theme';
 
 type Props = {
   title: string;
@@ -31,6 +32,7 @@ export function StickyNote({ title, counter, onPress, disabled, style }: Props) 
         style,
       ]}>
       <AppText>{title}</AppText>
+      <SketchBorder radius={radius.pill} />
       {counter ? (
         <AppText variant="callout" color="inkFaint">
           {counter}
@@ -47,9 +49,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
-    backgroundColor: colors.surface,
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
+    backgroundColor: colors.butter,
     borderRadius: radius.pill,
   },
   pressed: {

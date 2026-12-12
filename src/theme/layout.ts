@@ -37,7 +37,8 @@ export const radius = {
 
 /** 외곽선 두께 */
 export const borderWidth = {
-  hairline: 1,
+  /** 연필 선 (카드·입력창 외곽선) */
+  hairline: 1.5,
   /** 점선, 비활성 버튼, 코드 입력 오류 */
   dashed: 1.5,
   /** 포커스 */

@@ -2,8 +2,9 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { SketchBorder } from '@/components/ui/SketchBorder';
 import { PencilTexture } from '@/components/ui/PencilTexture';
-import { borderWidth, colors, type ColorToken, type TypographyToken } from '@/theme';
+import { colors, type ColorToken, type TypographyToken } from '@/theme';
 
 type Tone = 'plain' | 'warm' | 'pink' | 'pinkTexture' | 'green';
 
@@ -55,6 +56,7 @@ export function Chip({
         style,
       ]}>
       {t.texture ? <PencilTexture /> : null}
+      <SketchBorder radius={height / 2} strokeWidth={1.4} />
       {typeof children === 'string' ? (
         <AppText variant={textVariant} color={t.text} numberOfLines={1}>
           {children}
@@ -75,8 +77,6 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     overflow: 'hidden',
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
   },
   pressed: {
     opacity: 0.7,

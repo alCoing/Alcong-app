@@ -10,8 +10,9 @@ import {
 } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { SketchBorder } from '@/components/ui/SketchBorder';
 import { PencilTexture } from '@/components/ui/PencilTexture';
-import { borderWidth, colors, radius, type ColorToken, type TypographyToken } from '@/theme';
+import { colors, radius, type ColorToken, type TypographyToken } from '@/theme';
 
 export type ButtonVariant = 'primary' | 'soft' | 'kakao' | 'apple' | 'outline';
 export type ButtonSize = 'large' | 'login' | 'half' | 'medium' | 'sheet' | 'dialog' | 'pill';
@@ -103,6 +104,11 @@ export function Button({
         style,
       ]}>
       {v.texture && !disabled ? <PencilTexture /> : null}
+      <SketchBorder
+        radius={s.radius}
+        color={disabled ? 'disabledLine' : 'line'}
+        dashed={disabled}
+      />
       {loading ? (
         <ActivityIndicator color={colors[v.text]} />
       ) : (
@@ -122,8 +128,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
   },
   content: {
     flexDirection: 'row',
@@ -134,10 +138,7 @@ const styles = StyleSheet.create({
     opacity: 0.85,
     transform: [{ scale: 0.98 }],
   },
-  /** Figma Button/dis (136:66): 회색 면, 1.5 외곽선, 텍스처 없음 */
   disabled: {
     backgroundColor: colors.disabled,
-    borderColor: colors.disabledLine,
-    borderWidth: borderWidth.dashed,
   },
 });
