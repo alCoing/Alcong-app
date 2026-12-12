@@ -1,9 +1,14 @@
 /**
  * 지금 쓰는 데이터 구현을 고릅니다. 화면과 훅은 여기서만 Repository를 가져옵니다.
- * `EXPO_PUBLIC_DATA_SOURCE=mock|remote` (기본 mock). 서버 구현(remote)은 서버 연동 때 만듭니다.
+ * `EXPO_PUBLIC_DATA_SOURCE=mock|remote` (기본 mock). remote는 서버(`EXPO_PUBLIC_API_URL`)에 붙습니다.
  */
 import { mockRealtime, mockRepositories } from '@/data/mock';
 import type { RealtimeClient } from '@/data/realtime';
+import {
+  onSessionExpired as remoteOnSessionExpired,
+  remoteRealtime,
+  remoteRepositories,
+} from '@/data/remote';
 import type { Repositories } from '@/data/repositories';
 
 export type DataSource = 'mock' | 'remote';
@@ -11,12 +16,13 @@ export type DataSource = 'mock' | 'remote';
 export const dataSource: DataSource =
   process.env.EXPO_PUBLIC_DATA_SOURCE === 'remote' ? 'remote' : 'mock';
 
-if (dataSource === 'remote') {
-  throw new Error('EXPO_PUBLIC_DATA_SOURCE=remote: 서버 구현은 아직 없어요. mock을 쓰세요.');
-}
+export const repositories: Repositories =
+  dataSource === 'remote' ? remoteRepositories : mockRepositories;
+export const realtime: RealtimeClient = dataSource === 'remote' ? remoteRealtime : mockRealtime;
 
-export const repositories: Repositories = mockRepositories;
-export const realtime: RealtimeClient = mockRealtime;
+/** 서버 로그인이 풀렸을 때(토큰 갱신 실패) 알림. 목업은 로그인이 풀리지 않음 */
+export const onSessionExpired: (cb: () => void) => () => void =
+  dataSource === 'remote' ? remoteOnSessionExpired : () => () => {};
 
 export type { RealtimeClient, RealtimeEvent } from '@/data/realtime';
 export type * from '@/data/repositories';

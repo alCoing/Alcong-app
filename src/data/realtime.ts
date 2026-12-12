@@ -33,7 +33,9 @@ export type RealtimeEvent =
   | { type: 'presence'; partner: PresenceState }
   | { type: 'pet.updated' }
   | { type: 'mood.updated' }
-  | { type: 'notification.new'; notification: Notif };
+  | { type: 'notification.new'; notification: Notif }
+  /** 연결이 끊겼다 이어져서 놓친 이벤트가 있을 수 있음. 화면 데이터를 모두 다시 불러옴 */
+  | { type: 'resync' };
 
 export type RealtimeEventType = RealtimeEvent['type'];
 
