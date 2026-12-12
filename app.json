@@ -141,7 +141,8 @@
           "enableAndroid": true
         }
       ],
-      "./plugins/withAndroidBuildMemory"
+      "./plugins/withAndroidBuildMemory",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
