@@ -1,8 +1,9 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import BubbleTail from '@/assets/icons/bubble-tail.svg';
+import { SketchBorder } from '@/components/ui/SketchBorder';
 import { AppText } from '@/components/ui/AppText';
-import { borderWidth, colors, radius } from '@/theme';
+import { colors, radius } from '@/theme';
 
 type Props = {
   text: string;
@@ -17,6 +18,7 @@ export function SpeechBubble({ text, style }: Props) {
         <AppText align="center" numberOfLines={2}>
           {text}
         </AppText>
+        <SketchBorder radius={radius.pill} />
       </View>
       <BubbleTail width={14} height={10} style={styles.tail} />
     </View>
@@ -34,8 +36,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 8,
     backgroundColor: colors.surface,
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
     borderRadius: radius.pill,
   },
   tail: {

@@ -1,6 +1,7 @@
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { View, type ViewProps } from 'react-native';
 
-import { borderWidth, colors, radius, type ColorToken } from '@/theme';
+import { SketchBorder } from '@/components/ui/SketchBorder';
+import { colors, radius, type ColorToken } from '@/theme';
 
 type Props = ViewProps & {
   /** 모서리 (기본 card 10). 폴라로이드 3, 메모 4, 큰 카드 12 등 */
@@ -10,22 +11,19 @@ type Props = ViewProps & {
 };
 
 /** 흰 면 + 연한 외곽선 카드 (Figma: Today Topic, D-day Cover, Mood Note) */
-export function Card({ rounded = 'card', background = 'surface', style, ...rest }: Props) {
+export function Card({
+  rounded = 'card',
+  background = 'surface',
+  style,
+  children,
+  ...rest
+}: Props) {
   return (
     <View
       {...rest}
-      style={[
-        styles.card,
-        { borderRadius: radius[rounded], backgroundColor: colors[background] },
-        style,
-      ]}
-    />
+      style={[{ borderRadius: radius[rounded], backgroundColor: colors[background] }, style]}>
+      {children}
+      <SketchBorder radius={radius[rounded]} />
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
-  },
-});
