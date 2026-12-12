@@ -1,3 +1,7 @@
+import { api, onSessionExpired } from '../http';
+import { clearTokens, loadTokens, saveTokens } from '../tokens';
+
+// jest.mock은 import보다 먼저 실행되도록 끌어올려짐
 jest.mock('expo-secure-store', () => {
   let stored: string | null = null;
   return {
@@ -10,9 +14,6 @@ jest.mock('expo-secure-store', () => {
     }),
   };
 });
-
-import { api, onSessionExpired } from '../http';
-import { clearTokens, loadTokens, saveTokens } from '../tokens';
 
 const json = (status: number, body: unknown) =>
   ({
