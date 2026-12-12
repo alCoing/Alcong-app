@@ -18,6 +18,8 @@ const INVALIDATE: Partial<Record<RealtimeEventType, readonly (readonly string[])
   'pet.updated': [queryKeys.pet],
   'mood.updated': [queryKeys.mood],
   'notification.new': [queryKeys.notifications],
+  // 빈 키는 모든 쿼리와 맞음
+  resync: [[]],
 };
 
 /**
