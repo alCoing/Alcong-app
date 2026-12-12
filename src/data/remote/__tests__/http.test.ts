@@ -31,7 +31,7 @@ let fetchMock: jest.Mock;
 
 beforeEach(async () => {
   fetchMock = jest.fn();
-  global.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
   await saveTokens({ accessToken: 'a0', refreshToken: 'r0', expiresAt: Date.now() + 15 * 60_000 });
 });
 
