@@ -13,6 +13,9 @@ import { remoteTopicRepository } from './topic.repository';
 export { remoteRealtime } from './realtime';
 export { onSessionExpired } from './http';
 
+/** 서버에 아직 없는 기능 (호출하면 NOT_SUPPORTED 오류) */
+export const remoteCapabilities = { poke: false, removePhoto: false } as const;
+
 export const remoteRepositories: Repositories = {
   auth: remoteAuthRepository,
   couple: remoteCoupleRepository,

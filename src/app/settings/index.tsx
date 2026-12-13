@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { ListGroup, ListRow, SectionHeader } from '@/components/ui/List';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { Toggle } from '@/components/ui/Toggle';
+import { capabilities } from '@/data';
 import { useDeleteAccount, useSignOut } from '@/features/auth/hooks/useSession';
 import { useCouple, useDisconnect, useUpdateCoupleInfo } from '@/features/couple/hooks/useCouple';
 import { usePartnerName } from '@/features/couple/hooks/usePartnerName';
@@ -120,7 +121,7 @@ export default function SettingsScreen() {
       const uri = await pickImage();
       if (uri) updatePhoto.mutate(uri, { onError: onFail('사진을 바꾸지 못했어요') });
     };
-    if (!me.photo) return void pick();
+    if (!me.photo || !capabilities.removePhoto) return void pick();
     Alert.alert('프로필 사진', undefined, [
       { text: '사진 고르기', onPress: () => void pick() },
       {
@@ -137,7 +138,7 @@ export default function SettingsScreen() {
       const uri = await pickImage();
       if (uri) updateCouplePhoto.mutate(uri, { onError: onFail('사진을 바꾸지 못했어요') });
     };
-    if (!couple?.photo) return void pick();
+    if (!couple?.photo || !capabilities.removePhoto) return void pick();
     Alert.alert('홈 우리 사진', undefined, [
       { text: '사진 고르기', onPress: () => void pick() },
       {

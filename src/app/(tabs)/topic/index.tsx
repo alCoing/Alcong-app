@@ -21,7 +21,7 @@ import { PencilTexture } from '@/components/ui/PencilTexture';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SignedPolaroid } from '@/components/ui/SignedPolaroid';
 import { useTabBarInset } from '@/components/ui/TabBar';
-import { realtime } from '@/data';
+import { capabilities, realtime } from '@/data';
 import { queryKeys } from '@/data/queryKeys';
 import { usePartnerName } from '@/features/couple/hooks/usePartnerName';
 import { useMe } from '@/features/settings/hooks/useProfile';
@@ -272,12 +272,14 @@ function WaitingStep({ topic, now }: { topic: Topic; now: number }) {
           </AppText>
         </View>
       </View>
-      <Button
-        label={`${partner} 콕 찌르기 👉`}
-        variant="soft"
-        loading={poke.isPending}
-        onPress={onPoke}
-      />
+      {capabilities.poke ? (
+        <Button
+          label={`${partner} 콕 찌르기 👉`}
+          variant="soft"
+          loading={poke.isPending}
+          onPress={onPoke}
+        />
+      ) : null}
     </>
   );
 }
