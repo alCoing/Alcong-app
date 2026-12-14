@@ -1,4 +1,10 @@
-import { buildAuthorizeUrl, parseRedirect, redirectUri, toBase64Url } from '../kakaoWebLogin';
+import {
+  buildAuthorizeUrl,
+  buildTalkAuthorizeUrl,
+  parseRedirect,
+  redirectUri,
+  toBase64Url,
+} from '../kakaoWebLogin';
 
 describe('kakaoWebLogin', () => {
   it('리다이렉트 주소는 kakao{앱 키}://oauth', () => {
@@ -38,5 +44,20 @@ describe('kakaoWebLogin', () => {
 
   it('base64를 base64url로 바꾼다', () => {
     expect(toBase64Url('a+b/c==')).toBe('a-b_c');
+  });
+});
+
+describe('카카오톡 앱 로그인 주소', () => {
+  it('kakaokompassauth로 열리고 PKCE가 params에 들어간다', () => {
+    const url = buildTalkAuthorizeUrl({ appKey: 'abc', codeChallenge: 'chal', osVersion: '18.0' });
+    expect(url.startsWith('kakaokompassauth://authorize?')).toBe(true);
+    const query = new URLSearchParams(url.split('?')[1]);
+    expect(query.get('client_id')).toBe('abc');
+    expect(query.get('redirect_uri')).toBe('kakaoabc://oauth');
+    expect(JSON.parse(query.get('params') ?? '{}')).toEqual({
+      code_challenge: 'chal',
+      code_challenge_method: 'S256',
+    });
+    expect(JSON.parse(query.get('headers') ?? '{}').KA).toContain('origin/com.alcong.app');
   });
 });
