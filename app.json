@@ -142,7 +142,21 @@
         }
       ],
       "./plugins/withAndroidBuildMemory",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "@react-native-seoul/kakao-login",
+        {
+          "kakaoAppKey": "48bf5d66fdc68efb10154723d96a8195"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraMavenRepos": ["https://devrepo.kakao.com/nexus/content/groups/public/"]
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
