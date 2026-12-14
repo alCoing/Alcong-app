@@ -11,3 +11,9 @@ export const SOCKET_URL = `${API_URL}/rt`;
 
 /** 무료 플랜 서버가 잠들어 있다 깨어나는 시간까지 기다림 */
 export const REQUEST_TIMEOUT_MS = 30_000;
+
+/** 구글 로그인 클라이언트 ID. 앱 안에 들어가는 공개 값입니다 (서버가 이 ID들로 ID 토큰을 검증) */
+export const GOOGLE_WEB_CLIENT_ID =
+  '100333228205-nt64nqk4jpjppbhl0fjsas6vdc63o0or.apps.googleusercontent.com';
+export const GOOGLE_IOS_CLIENT_ID =
+  '100333228205-dssif7qjaqhb4mr6qguht7f4ckb446nm.apps.googleusercontent.com';

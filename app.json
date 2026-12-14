@@ -156,6 +156,12 @@
             "extraMavenRepos": ["https://devrepo.kakao.com/nexus/content/groups/public/"]
           }
         }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.100333228205-dssif7qjaqhb4mr6qguht7f4ckb446nm"
+        }
       ]
     ],
     "experiments": {
