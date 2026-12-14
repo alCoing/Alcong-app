@@ -13,8 +13,8 @@ const AUTHORIZE_URL = 'https://kauth.kakao.com/oauth/authorize';
 const TALK_AUTHORIZE_URL = 'kakaokompassauth://authorize';
 const TOKEN_URL = 'https://kauth.kakao.com/oauth/token';
 const SDK_VERSION = '2.22.7';
-/** 카카오톡에서 돌아왔는데 주소가 안 오면 취소한 것으로 보는 시간 */
-const RETURN_WAIT_MS = 4000;
+/** 카카오톡에서 돌아왔는데 주소가 안 오면 카카오톡이 결과를 전달하지 않은 것으로 보는 시간 */
+const RETURN_WAIT_MS = 3000;
 /** 카카오톡에서 아무것도 안 하고 오래 두면 포기하는 시간 */
 const TALK_TIMEOUT_MS = 3 * 60 * 1000;
 
@@ -141,11 +141,14 @@ async function exchangeCode(code: string, verifier: string): Promise<string> {
   return body.access_token;
 }
 
-/** 카카오톡 앱으로 넘어가 로그인하고 돌아온 인가 코드를 받음 */
+/**
+ * 카카오톡 앱으로 넘어가 로그인하고 돌아온 인가 코드를 받음.
+ * 카카오톡이 주소 없이 앱으로 돌려보내면(이미 동의한 계정에서 간헐적으로 생김) null을 돌려줘서 웹 로그인으로 이어가게 함
+ */
 function loginWithTalk(
   RN: ReturnType<typeof loadModules>['RN'],
   url: string,
-): Promise<{ code?: string; error?: string }> {
+): Promise<{ code?: string; error?: string } | null> {
   const { Linking, AppState } = RN;
   return new Promise((resolve, reject) => {
     let done = false;
@@ -169,10 +172,7 @@ function loginWithTalk(
       if (state === 'background') wentBackground = true;
       if (state === 'active' && wentBackground) {
         clearTimeout(returnTimer);
-        returnTimer = setTimeout(
-          () => finish(() => reject(canceled('주소 없이 돌아옴'))),
-          RETURN_WAIT_MS,
-        );
+        returnTimer = setTimeout(() => finish(() => resolve(null)), RETURN_WAIT_MS);
       }
     });
     const giveUp = setTimeout(() => finish(() => reject(canceled('시간 초과'))), TALK_TIMEOUT_MS);
@@ -190,10 +190,9 @@ export async function kakaoWebLogin(): Promise<string> {
   const talkUrl = buildTalkAuthorizeUrl({ codeChallenge: challenge, osVersion });
   const hasTalk = await RN.Linking.canOpenURL(TALK_AUTHORIZE_URL).catch(() => false);
 
-  let result: { code?: string; error?: string };
-  if (hasTalk) {
-    result = await loginWithTalk(RN, talkUrl);
-  } else {
+  let result: { code?: string; error?: string } | null = null;
+  if (hasTalk) result = await loginWithTalk(RN, talkUrl);
+  if (!result) {
     const web = await WebBrowser.openAuthSessionAsync(
       buildAuthorizeUrl({ codeChallenge: challenge, osVersion }),
       redirectUri(),
