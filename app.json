@@ -144,7 +144,6 @@
         }
       ],
       "./plugins/withAndroidBuildMemory",
-      "./plugins/withKakaoSceneDelegate",
       "expo-status-bar",
       [
         "@react-native-seoul/kakao-login",
