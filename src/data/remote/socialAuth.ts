@@ -11,6 +11,15 @@ interface KakaoModule {
   logout: () => Promise<unknown>;
 }
 
+/** 애플 로그인 SDK 중 쓰는 부분 (iOS 전용) */
+interface AppleModule {
+  isAvailableAsync: () => Promise<boolean>;
+  signInAsync: (options: {
+    requestedScopes: number[];
+  }) => Promise<{ identityToken: string | null }>;
+  AppleAuthenticationScope: { FULL_NAME: number; EMAIL: number };
+}
+
 /** 구글 로그인 SDK 중 쓰는 부분 */
 interface GoogleModule {
   GoogleSignin: {
@@ -43,6 +52,12 @@ function loadKakao(): KakaoModule {
   return require('@react-native-seoul/kakao-login') as KakaoModule;
 }
 
+function loadApple(): AppleModule {
+  assertNativeBuild();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require('expo-apple-authentication') as AppleModule;
+}
+
 function loadGoogle(): GoogleModule['GoogleSignin'] {
   assertNativeBuild();
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -53,7 +68,7 @@ function loadGoogle(): GoogleModule['GoogleSignin'] {
 
 /**
  * 소셜 로그인에서 받은 토큰 (카카오: access token / 애플: identity token / 구글: ID token).
- * 카카오·구글이 연결돼 있고, 애플은 개발 빌드에서 붙입니다.
+ * 카카오·구글·애플(iOS) 모두 개발 빌드에서 동작합니다.
  * `EXPO_PUBLIC_DEV_SOCIAL_TOKEN`은 서버가 개발용 토큰을 받게 열어 둔 경우에만 씁니다.
  */
 export async function getSocialToken(provider: Provider): Promise<string> {
@@ -80,7 +95,23 @@ export async function getSocialToken(provider: Provider): Promise<string> {
     // 사용자가 로그인 창을 닫았거나 ID 토큰을 못 받은 경우
     throw new ApiError(0, 'SOCIAL_LOGIN_CANCELED', '구글 로그인을 하지 못했어요');
   }
-  throw new ApiError(0, 'SOCIAL_LOGIN_NOT_READY', '이 로그인은 아직 준비 중이에요');
+  try {
+    const apple = loadApple();
+    if (!(await apple.isAvailableAsync())) {
+      throw new ApiError(0, 'SOCIAL_LOGIN_NOT_READY', '이 기기에서는 Apple 로그인을 쓸 수 없어요');
+    }
+    const credential = await apple.signInAsync({
+      requestedScopes: [
+        apple.AppleAuthenticationScope.FULL_NAME,
+        apple.AppleAuthenticationScope.EMAIL,
+      ],
+    });
+    if (credential.identityToken) return credential.identityToken;
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+  }
+  // 사용자가 로그인 창을 닫았거나 identity token을 못 받은 경우
+  throw new ApiError(0, 'SOCIAL_LOGIN_CANCELED', 'Apple 로그인을 하지 못했어요');
 }
 
 /** 로그아웃·탈퇴 때 카카오·구글 쪽 로그인 상태도 지움. 실패해도 앱 로그아웃은 진행 */
