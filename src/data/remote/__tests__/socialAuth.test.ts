@@ -7,12 +7,9 @@ describe('getSocialToken', () => {
     else process.env.EXPO_PUBLIC_DEV_SOCIAL_TOKEN = original;
   });
 
-  it('애플·구글은 아직 준비 중 오류', async () => {
+  it('애플은 아직 준비 중 오류', async () => {
     delete process.env.EXPO_PUBLIC_DEV_SOCIAL_TOKEN;
     await expect(getSocialToken('apple')).rejects.toMatchObject({
-      code: 'SOCIAL_LOGIN_NOT_READY',
-    });
-    await expect(getSocialToken('google')).rejects.toMatchObject({
       code: 'SOCIAL_LOGIN_NOT_READY',
     });
   });
