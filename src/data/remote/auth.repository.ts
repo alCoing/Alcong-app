@@ -12,7 +12,7 @@ import { setMyId } from './identity';
 import { toUser } from './mappers';
 import { remoteRealtime } from './realtime';
 import { setCanvasSessionId } from './session';
-import { getSocialToken } from './socialAuth';
+import { clearSocialSession, getSocialToken } from './socialAuth';
 import { clearTokens, loadTokens, onTokensChange, saveTokens } from './tokens';
 
 function deviceInfo() {
@@ -72,12 +72,14 @@ export const remoteAuthRepository: AuthRepository = {
 
   async signOut() {
     await api.post('/auth/logout').catch(() => {});
+    await clearSocialSession();
     await clearTokens();
     reset();
   },
 
   async deleteAccount() {
     await api.delete('/me');
+    await clearSocialSession();
     await clearTokens();
     reset();
   },
