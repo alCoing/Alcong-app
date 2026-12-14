@@ -85,6 +85,7 @@ export async function getSocialToken(provider: Provider): Promise<string> {
       return (await loadKakao().login()).accessToken;
     } catch (e) {
       if (e instanceof ApiError) throw e;
+      console.warn('[kakao login]', e);
       // 사용자가 로그인 창을 닫은 경우 등
       throw new ApiError(0, 'SOCIAL_LOGIN_CANCELED', '카카오 로그인을 하지 못했어요');
     }
@@ -97,6 +98,7 @@ export async function getSocialToken(provider: Provider): Promise<string> {
       if (res.type === 'success' && res.data.idToken) return res.data.idToken;
     } catch (e) {
       if (e instanceof ApiError) throw e;
+      console.warn('[google login]', e);
     }
     // 사용자가 로그인 창을 닫았거나 ID 토큰을 못 받은 경우
     throw new ApiError(0, 'SOCIAL_LOGIN_CANCELED', '구글 로그인을 하지 못했어요');
@@ -115,6 +117,7 @@ export async function getSocialToken(provider: Provider): Promise<string> {
     if (credential.identityToken) return credential.identityToken;
   } catch (e) {
     if (e instanceof ApiError) throw e;
+    console.warn('[apple login]', e);
   }
   // 사용자가 로그인 창을 닫았거나 identity token을 못 받은 경우
   throw new ApiError(0, 'SOCIAL_LOGIN_CANCELED', 'Apple 로그인을 하지 못했어요');
