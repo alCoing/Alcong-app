@@ -1,9 +1,11 @@
+import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 import type { Provider } from '@/types';
 
 import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from './config';
 import { ApiError } from './errors';
+import { kakaoWebLogin } from './kakaoWebLogin';
 
 /** 카카오 로그인 SDK가 돌려주는 값 중 서버에 보내는 것 */
 interface KakaoModule {
@@ -75,6 +77,10 @@ export async function getSocialToken(provider: Provider): Promise<string> {
   const dev = process.env.EXPO_PUBLIC_DEV_SOCIAL_TOKEN;
   if (dev) return dev;
   if (provider === 'kakao') {
+    // iOS는 카카오 SDK 로그인 중 앱이 종료돼서 웹 OAuth로 합니다 (#61)
+    if (Platform.OS === 'ios') {
+      return kakaoWebLogin();
+    }
     try {
       return (await loadKakao().login()).accessToken;
     } catch (e) {
