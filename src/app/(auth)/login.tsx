@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
@@ -25,10 +25,7 @@ const PROVIDERS: { provider: Provider; label: string; variant: 'kakao' | 'apple'
   { provider: 'google', label: 'Google로 시작하기', variant: 'outline' },
 ];
 
-/**
- * 로그인 (Figma 130:3).
- * 지금은 목업 로그인입니다. 실제 소셜 로그인은 서버 연동 때 붙입니다.
- */
+/** 로그인 (Figma 130:3). Apple 로그인은 iOS에서만 지원해 Android에서는 숨깁니다. */
 export default function LoginScreen() {
   // 세 캐릭터가 Figma(402 폭) 크기로 다 들어가지 않는 좁은 화면에서는 같이 줄임
   const { width: screenW } = useWindowDimensions();
@@ -79,17 +76,19 @@ export default function LoginScreen() {
       </View>
 
       <View style={styles.bottom}>
-        {PROVIDERS.map(({ provider, label, variant }) => (
-          <Button
-            key={provider}
-            label={label}
-            variant={variant}
-            size="login"
-            disabled={signIn.isPending && signIn.variables !== provider}
-            loading={signIn.isPending && signIn.variables === provider}
-            onPress={() => signIn.mutate(provider)}
-          />
-        ))}
+        {PROVIDERS.filter(({ provider }) => provider !== 'apple' || Platform.OS === 'ios').map(
+          ({ provider, label, variant }) => (
+            <Button
+              key={provider}
+              label={label}
+              variant={variant}
+              size="login"
+              disabled={signIn.isPending && signIn.variables !== provider}
+              loading={signIn.isPending && signIn.variables === provider}
+              onPress={() => signIn.mutate(provider)}
+            />
+          ),
+        )}
         <AppText variant="footnote" color="inkSecondary" align="center" style={styles.terms}>
           시작하면 이용약관과 개인정보처리방침에 동의하게 돼요
         </AppText>
