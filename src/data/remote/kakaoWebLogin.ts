@@ -14,7 +14,7 @@ const TALK_AUTHORIZE_URL = 'kakaokompassauth://authorize';
 const TOKEN_URL = 'https://kauth.kakao.com/oauth/token';
 const SDK_VERSION = '2.22.7';
 /** 카카오톡에서 돌아왔는데 주소가 안 오면 취소한 것으로 보는 시간 */
-const RETURN_WAIT_MS = 2000;
+const RETURN_WAIT_MS = 4000;
 /** 카카오톡에서 아무것도 안 하고 오래 두면 포기하는 시간 */
 const TALK_TIMEOUT_MS = 3 * 60 * 1000;
 
@@ -149,6 +149,7 @@ function loginWithTalk(
   const { Linking, AppState } = RN;
   return new Promise((resolve, reject) => {
     let done = false;
+    let wentBackground = false;
     let returnTimer: ReturnType<typeof setTimeout> | undefined;
     const finish = (fn: () => void) => {
       if (done) return;
@@ -163,10 +164,15 @@ function loginWithTalk(
     const linkSub = Linking.addEventListener('url', ({ url: incoming }) => {
       if (incoming.startsWith(redirectUri())) finish(() => resolve(parseRedirect(incoming)));
     });
-    // 주소 없이 앱으로 돌아오면(카카오톡에서 직접 닫음) 잠깐 기다렸다가 취소로 봄
+    // 카카오톡으로 넘어갔다가(백그라운드) 주소 없이 앱으로 돌아오면 잠깐 기다렸다가 취소로 봄
     const stateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') {
-        returnTimer = setTimeout(() => finish(() => reject(canceled())), RETURN_WAIT_MS);
+      if (state === 'background') wentBackground = true;
+      if (state === 'active' && wentBackground) {
+        clearTimeout(returnTimer);
+        returnTimer = setTimeout(
+          () => finish(() => reject(canceled('주소 없이 돌아옴'))),
+          RETURN_WAIT_MS,
+        );
       }
     });
     const giveUp = setTimeout(() => finish(() => reject(canceled('시간 초과'))), TALK_TIMEOUT_MS);
