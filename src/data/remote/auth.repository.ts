@@ -70,6 +70,12 @@ export const remoteAuthRepository: AuthRepository = {
     }
   },
 
+  async registerPushToken(token) {
+    // 서버는 기기 갱신 때 `platform`을 받지 않아서 뺌
+    const { platform: _platform, ...device } = deviceInfo();
+    await api.put('/me/devices/current', { pushToken: token, ...device });
+  },
+
   async signOut() {
     await api.post('/auth/logout').catch(() => {});
     await clearSocialSession();

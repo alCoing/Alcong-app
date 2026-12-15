@@ -41,6 +41,8 @@ export interface AuthRepository {
   signOut(): Promise<void>;
   /** 계정 삭제. 커플 연결도 자동으로 해제됨 */
   deleteAccount(): Promise<void>;
+  /** 이 기기의 푸시 토큰을 서버에 등록 (바뀌면 다시 등록). 목업은 할 일 없음 */
+  registerPushToken(token: string): Promise<void>;
 }
 
 export interface CoupleRepository {
