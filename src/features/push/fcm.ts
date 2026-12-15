@@ -1,9 +1,15 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 
-/** 쓰는 부분만 적은 `@react-native-firebase/messaging` 인스턴스 모양 */
 export interface FcmMessaging {
   getToken: () => Promise<string>;
   onTokenRefresh: (listener: (token: string) => void) => () => void;
+}
+
+/** 쓰는 부분만 적은 `@react-native-firebase/messaging` (v22부터는 모듈식 함수만 있음) */
+interface FirebaseMessagingModule {
+  getMessaging: () => unknown;
+  getToken: (messaging: unknown) => Promise<string>;
+  onTokenRefresh: (messaging: unknown, listener: (token: string) => void) => () => void;
 }
 
 /**
@@ -14,8 +20,10 @@ export interface FcmMessaging {
 export function loadFcmMessaging(): FcmMessaging | null {
   if (Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return null;
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const mod = require('@react-native-firebase/messaging') as {
-    default: () => FcmMessaging;
+  const fb = require('@react-native-firebase/messaging') as FirebaseMessagingModule;
+  const messaging = fb.getMessaging();
+  return {
+    getToken: () => fb.getToken(messaging),
+    onTokenRefresh: (listener) => fb.onTokenRefresh(messaging, listener),
   };
-  return mod.default();
 }
