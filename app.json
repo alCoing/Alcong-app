@@ -163,6 +163,9 @@
         {
           "android": {
             "extraMavenRepos": ["https://devrepo.kakao.com/nexus/content/groups/public/"]
+          },
+          "ios": {
+            "useFrameworks": "static"
           }
         }
       ],
@@ -171,7 +174,9 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.100333228205-dssif7qjaqhb4mr6qguht7f4ckb446nm"
         }
-      ]
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging"
     ],
     "experiments": {
       "typedRoutes": true,
