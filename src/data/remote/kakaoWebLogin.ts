@@ -143,7 +143,7 @@ async function exchangeCode(code: string, verifier: string): Promise<string> {
 
 /**
  * 카카오톡 앱으로 넘어가 로그인하고 돌아온 인가 코드를 받음.
- * 카카오톡이 주소 없이 앱으로 돌려보내면(이미 동의한 계정에서 간헐적으로 생김) null을 돌려줘서 웹 로그인으로 이어가게 함
+ * 카카오톡이 주소 없이 앱으로 돌려보내면(간헐적으로 생김) null을 돌려줌
  */
 function loginWithTalk(
   RN: ReturnType<typeof loadModules>['RN'],
@@ -190,9 +190,13 @@ export async function kakaoWebLogin(): Promise<string> {
   const talkUrl = buildTalkAuthorizeUrl({ codeChallenge: challenge, osVersion });
   const hasTalk = await RN.Linking.canOpenURL(TALK_AUTHORIZE_URL).catch(() => false);
 
-  let result: { code?: string; error?: string } | null = null;
-  if (hasTalk) result = await loginWithTalk(RN, talkUrl);
-  if (!result) {
+  let result: { code?: string; error?: string };
+  if (hasTalk) {
+    const talk = await loginWithTalk(RN, talkUrl);
+    // 카카오톡이 결과를 돌려주지 않으면 웹으로 넘어가지 않고 알림만 띄워서 다시 시도하게 함
+    if (!talk) throw canceled('카카오톡에서 결과를 받지 못했어요. 다시 시도해 주세요');
+    result = talk;
+  } else {
     const web = await WebBrowser.openAuthSessionAsync(
       buildAuthorizeUrl({ codeChallenge: challenge, osVersion }),
       redirectUri(),
