@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Alert, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
@@ -85,7 +85,13 @@ export default function LoginScreen() {
               size="login"
               disabled={signIn.isPending && signIn.variables !== provider}
               loading={signIn.isPending && signIn.variables === provider}
-              onPress={() => signIn.mutate(provider)}
+              onPress={() =>
+                signIn.mutate(provider, {
+                  onError: (e) => {
+                    Alert.alert('로그인하지 못했어요', e.message);
+                  },
+                })
+              }
             />
           ),
         )}
