@@ -282,11 +282,14 @@ const NOTIF_KIND: Record<string, NotifKind> = {
   PARTNER_DELETED: 'couple',
 };
 
+/** 서버 알림 종류(`CHAT_MESSAGE` 등)를 앱의 알림 종류로 바꿈. 모르는 종류는 `couple` */
+export const toNotifKind = (type: string): NotifKind => NOTIF_KIND[type] ?? 'couple';
+
 /** 서버 딥링크(`alcong://topics/today`)는 앱 경로와 달라서, 종류로 앱 화면을 정함 (`notificationHref`가 빈 경로를 종류별 화면으로 보냄) */
 export function toNotif(n: ApiNotification): Notif {
   return {
     id: n.id,
-    kind: NOTIF_KIND[n.type] ?? 'couple',
+    kind: toNotifKind(n.type),
     title: n.title,
     body: n.body,
     link: '',

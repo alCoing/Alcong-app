@@ -45,3 +45,7 @@ example
 # 폰트 파일: 라이선스 확인 전까지 저장소에 올리지 않음 (README "폰트" 참고)
 assets/fonts/*.ttf
 assets/fonts/*.otf
+
+# Firebase 설정 (비공개, EAS 파일 환경변수로 받음)
+/google-services.json
+/GoogleService-Info.plist

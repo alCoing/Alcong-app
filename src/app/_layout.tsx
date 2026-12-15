@@ -17,6 +17,7 @@ import { useAppStep, type AppStep } from '@/features/auth/hooks/useAppStep';
 import { LockScreen } from '@/features/lock/components/LockScreen';
 import { loadLock, useLockStore, watchAppState } from '@/features/lock/store';
 import { NotificationBanner } from '@/features/notification/components/NotificationBanner';
+import { PushSync } from '@/features/push/PushSync';
 import { WidgetSync } from '@/features/widget/hooks/useWidgetSync';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { watchNetwork } from '@/lib/network';
@@ -131,6 +132,7 @@ function RootNavigator() {
       </Stack>
       {step === 'app' ? <NotificationBanner /> : null}
       {step === 'app' ? <WidgetSync /> : null}
+      {step === 'app' ? <PushSync /> : null}
       {step === 'app' && locked ? <LockScreen /> : null}
       <OfflineBanner />
       {__DEV__ ? <DevPanel /> : null}

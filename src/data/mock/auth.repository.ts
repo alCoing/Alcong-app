@@ -22,6 +22,8 @@ export const mockAuthRepository: AuthRepository = {
       db.user = null;
     }),
 
+  async registerPushToken() {},
+
   async deleteAccount() {
     stopPartner();
     const offset = await readDb((db) => db.clockOffset);
