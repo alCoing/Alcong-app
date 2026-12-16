@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { dataSource, repositories } from '@/data';
 
+import { loadFcmMessaging } from './fcm';
 import { loadNotifications, type NotificationResponse } from './notifications';
 import { pushTarget } from './target';
 
@@ -50,7 +52,11 @@ export function PushSync() {
       });
     };
 
-    const tokenSub = notifications.addPushTokenListener((t) => register(t.data));
+    // iOS는 APNs 토큰 대신 FCM 토큰을 씀 (서버가 FCM으로만 보냄)
+    const fcm = Platform.OS === 'ios' ? loadFcmMessaging() : null;
+    const tokenSub = fcm
+      ? { remove: fcm.onTokenRefresh(register) }
+      : notifications.addPushTokenListener((t) => register(t.data));
     const tapSub = notifications.addNotificationResponseReceivedListener(open);
     // 앱이 꺼져 있을 때 알림을 눌러 켜진 경우
     notifications.getLastNotificationResponseAsync().then(open, () => {});
@@ -68,7 +74,7 @@ export function PushSync() {
         permission = await notifications.requestPermissionsAsync();
       }
       if (!permission.granted) return;
-      register((await notifications.getDevicePushTokenAsync()).data);
+      register(fcm ? await fcm.getToken() : (await notifications.getDevicePushTokenAsync()).data);
     })().catch((e) => {
       if (__DEV__) console.warn('푸시 설정 실패', e);
     });
