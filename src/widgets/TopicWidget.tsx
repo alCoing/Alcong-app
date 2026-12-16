@@ -11,7 +11,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
-import { EMPTY_WIDGET_PROPS, type WidgetProps } from '@/features/widget/data';
+import { EMPTY_WIDGET_PROPS, type WidgetProps, withoutNulls } from '@/features/widget/data';
 
 /**
  * 오늘의 주제 위젯 (Figma 142:217): 아침엔 주제, 한 명이 그리면 진행 상태,
@@ -61,7 +61,7 @@ const TopicWidget = createWidget<WidgetProps>(
       </VStack>
     );
   },
-  EMPTY_WIDGET_PROPS,
+  withoutNulls(EMPTY_WIDGET_PROPS),
 );
 
 export default TopicWidget;
