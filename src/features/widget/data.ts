@@ -51,6 +51,16 @@ export const EMPTY_WIDGET_PROPS: WidgetProps = {
   lockLine: '♥ 알콩',
 };
 
+/**
+ * iOS 위젯 저장소(UserDefaults)는 null을 저장하지 못해서, 넘기면 위젯을 만드는 순간 네이티브 예외가 납니다.
+ * 그래서 iOS 위젯에 넘기기 전에 null인 값은 빼고, 위젯 쪽에서는 `== null`로 비어 있음을 봅니다.
+ */
+export function withoutNulls(props: WidgetProps): WidgetProps {
+  return Object.fromEntries(
+    Object.entries(props).filter(([, value]) => value !== null),
+  ) as unknown as WidgetProps;
+}
+
 /** 배고프다고 말하는 기준 (펫 말풍선과 같음) */
 const HUNGRY = 80;
 

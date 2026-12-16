@@ -10,7 +10,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
-import { EMPTY_WIDGET_PROPS, type WidgetProps } from '@/features/widget/data';
+import { EMPTY_WIDGET_PROPS, type WidgetProps, withoutNulls } from '@/features/widget/data';
 
 /**
  * 홈 화면 위젯 (Figma 142:131): 상대 최신 그림 + ♥ D+N.
@@ -55,7 +55,7 @@ const AlcongWidget = createWidget<WidgetProps>(
             modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ maxWidth: 200 })]}
           />
           <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle('#23252B')]}>
-            {props.days === null ? '♥' : `♥ ${props.daysText}`}
+            {props.days == null ? '♥' : `♥ ${props.daysText}`}
           </Text>
         </VStack>
       );
@@ -100,7 +100,7 @@ const AlcongWidget = createWidget<WidgetProps>(
       </HStack>
     );
   },
-  EMPTY_WIDGET_PROPS,
+  withoutNulls(EMPTY_WIDGET_PROPS),
 );
 
 export default AlcongWidget;

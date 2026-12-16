@@ -1,7 +1,13 @@
 import { parseDateKey } from '@/lib/date';
 import type { Pet, TodayTopic } from '@/types';
 
-import { buildWidgetProps, buildWidgetTimeline, type WidgetSource } from '../data';
+import {
+  buildWidgetProps,
+  buildWidgetTimeline,
+  EMPTY_WIDGET_PROPS,
+  type WidgetSource,
+  withoutNulls,
+} from '../data';
 
 const pet: Pet = {
   name: '콩떡',
@@ -96,5 +102,21 @@ describe('위젯 타임라인', () => {
     expect(entries[1].date.getTime()).toBe(parseDateKey('2026-11-22').getTime());
     expect(entries[1].props.topicState).toBe('none');
     expect(entries[0].props.topicState).toBe('morning');
+  });
+});
+
+describe('withoutNulls', () => {
+  it('iOS 위젯 저장소가 저장하지 못하는 null 값을 뺀다', () => {
+    const props = withoutNulls(EMPTY_WIDGET_PROPS);
+    expect(Object.values(props)).not.toContain(null);
+    expect('days' in props).toBe(false);
+    expect('drawingImage' in props).toBe(false);
+  });
+
+  it('null이 아닌 값은 그대로 둔다', () => {
+    const props = withoutNulls({ ...EMPTY_WIDGET_PROPS, days: 0, petImage: 'file:///pet.png' });
+    expect(props.days).toBe(0);
+    expect(props.petImage).toBe('file:///pet.png');
+    expect(props.daysText).toBe('♥');
   });
 });

@@ -3,12 +3,14 @@ import AlcongWidget from '@/widgets/AlcongWidget';
 import LockWidget from '@/widgets/LockWidget';
 import TopicWidget from '@/widgets/TopicWidget';
 
+import { withoutNulls } from './data';
 import type { WidgetEntry } from './native';
 
 const WIDGETS = [AlcongWidget, TopicWidget, LockWidget];
 
 export function updateWidgets(entries: WidgetEntry[]) {
-  for (const widget of WIDGETS) widget.updateTimeline(entries);
+  const clean = entries.map((entry) => ({ ...entry, props: withoutNulls(entry.props) }));
+  for (const widget of WIDGETS) widget.updateTimeline(clean);
 }
 
 export { saveWidgetImage } from './images';
