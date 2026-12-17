@@ -1,0 +1,53 @@
+# EAS Build가 소스를 올릴 때 쓰는 제외 목록입니다.
+# .easignore가 있으면 EAS는 .gitignore 대신 이 파일만 봅니다 (그래서 .gitignore 내용을 그대로 복사했어요).
+# 다른 점: 폰트 파일(assets/fonts/*.ttf)은 git에는 올리지 않지만 빌드 서버에는 올려야 해서 뺐어요.
+# .gitignore를 바꾸면 이 파일도 같이 바꿔 주세요.
+
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+
+# Firebase 설정 (비공개, EAS 파일 환경변수로 받음)
+/google-services.json
+/GoogleService-Info.plist
