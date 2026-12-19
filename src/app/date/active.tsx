@@ -34,14 +34,16 @@ export default function DateActiveScreen() {
 
   // 상대가 끝냈거나 이미 끝난 데이트면 이 화면에 머물 이유가 없음
   const lastId = useRef<string | null>(null);
+  // 내가 끝낸 경우는 끝내기 흐름이 요약 화면으로 보낸다 (중복 이동 방지)
+  const endedByMe = useRef(false);
   useEffect(() => {
     if (active) lastId.current = active.id;
-    else if (!isPending && !endFlow.pending) {
+    else if (!isPending && !endedByMe.current) {
       const id = lastId.current;
       if (id) router.replace({ pathname: '/date/summary/[id]', params: { id } });
       else router.replace('/');
     }
-  }, [active, isPending, endFlow.pending]);
+  }, [active, isPending]);
 
   const path = useMemo(
     () => livePoints.map((p) => ({ latitude: p.lat, longitude: p.lng })),
@@ -109,7 +111,9 @@ export default function DateActiveScreen() {
         loading={endFlow.pending}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={async () => {
+          endedByMe.current = true;
           await endFlow.run(active);
+          endedByMe.current = false;
           setConfirmOpen(false);
         }}
       />
