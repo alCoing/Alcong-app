@@ -46,7 +46,6 @@ export const remoteChatRepository: ChatRepository = {
       type: toApiMessageType(input.kind),
       text: input.text,
       photoKey,
-      drawingId: input.kind === 'drawing' ? input.drawingId : undefined,
       sticker: input.sticker ? toApiSticker(input.sticker) : undefined,
     });
     rememberMessageTime(res.id, ms(res.createdAt));

@@ -99,7 +99,6 @@ describe('목업 커플 연결', () => {
     await mockDevtools.startSample();
     await repo.couple.disconnect();
     expect(await repo.couple.getMyCouple()).toBeNull();
-    expect(await repo.pet.getPet()).toBeNull();
     expect((await repo.chat.list({})).items).toEqual([]);
   });
 });

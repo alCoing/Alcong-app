@@ -23,14 +23,12 @@ export const realtime: RealtimeClient = dataSource === 'remote' ? remoteRealtime
 
 /** 데이터 구현이 지원하는 기능. 지원하지 않는 기능의 버튼은 화면에서 숨깁니다 */
 export interface Capabilities {
-  /** 오늘의 주제 콕 찌르기 */
-  poke: boolean;
   /** 프로필·우리 사진 지우기 */
   removePhoto: boolean;
 }
 
 export const capabilities: Capabilities =
-  dataSource === 'remote' ? remoteCapabilities : { poke: true, removePhoto: true };
+  dataSource === 'remote' ? remoteCapabilities : { removePhoto: true };
 
 /** 서버 로그인이 풀렸을 때(토큰 갱신 실패) 알림. 목업은 로그인이 풀리지 않음 */
 export const onSessionExpired: (cb: () => void) => () => void =

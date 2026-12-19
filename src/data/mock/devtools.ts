@@ -6,15 +6,10 @@ import { getClockOffset, now, setClockOffset } from '@/lib/clock';
 import { mockCoupleRepository } from './couple.repository';
 import { emptyDb, isFailingReads, mutateDbNow, replaceDb, setFailReads } from './db';
 import {
-  isPartnerInCanvas,
   partnerAcceptInvite,
-  partnerEnterCanvas,
-  partnerLeaveCanvas,
-  partnerSendDrawing,
   partnerSendMessage,
   partnerSetMood,
   partnerSetOnline,
-  partnerSubmitTopic,
   stopPartner,
 } from './partner';
 import { mockRealtime } from './realtime';
@@ -66,12 +61,7 @@ export const mockDevtools = {
       return partnerAcceptInvite();
     },
     sendMessage: () => partnerSendMessage(),
-    sendDrawing: partnerSendDrawing,
-    submitTopic: partnerSubmitTopic,
     setMood: () => partnerSetMood(),
-    enterCanvas: partnerEnterCanvas,
-    leaveCanvas: partnerLeaveCanvas,
-    isInCanvas: isPartnerInCanvas,
     setOnline: partnerSetOnline,
     isOnline: () => mockRealtime.getPartnerPresence().online,
   },

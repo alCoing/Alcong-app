@@ -8,14 +8,10 @@ import type { PresenceState } from '@/types';
 
 /** 이벤트별로 다시 불러올 쿼리 */
 const INVALIDATE: Partial<Record<RealtimeEventType, readonly (readonly string[])[]>> = {
-  'couple.connected': [queryKeys.couple, queryKeys.invite, queryKeys.pet, queryKeys.topic],
-  'couple.updated': [queryKeys.couple, queryKeys.pet],
+  'couple.connected': [queryKeys.couple, queryKeys.invite],
+  'couple.updated': [queryKeys.couple],
   'message.new': [queryKeys.messages],
   'message.read': [queryKeys.messages],
-  'drawing.new': [queryKeys.drawings],
-  'topic.partnerSubmitted': [queryKeys.topic],
-  'topic.revealed': [queryKeys.topic, queryKeys.drawings, queryKeys.pet],
-  'pet.updated': [queryKeys.pet],
   'mood.updated': [queryKeys.mood],
   'notification.new': [queryKeys.notifications],
   // 빈 키는 모든 쿼리와 맞음
@@ -24,7 +20,7 @@ const INVALIDATE: Partial<Record<RealtimeEventType, readonly (readonly string[])
 
 /**
  * 실시간 이벤트를 받아 react-query 캐시를 갱신합니다. 루트 레이아웃에서 한 번 씁니다.
- * 캔버스 선, 펜 위치, 접속 상태처럼 자주 오는 이벤트는 각 화면에서 직접 구독합니다.
+ * 접속 상태처럼 자주 오는 이벤트는 각 화면에서 직접 구독합니다.
  */
 export function useRealtimeSync() {
   const qc = useQueryClient();

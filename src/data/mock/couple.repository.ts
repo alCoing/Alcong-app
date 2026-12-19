@@ -4,7 +4,7 @@ import { dateKey, parseDateKey } from '@/lib/date';
 import { isCompleteCode, normalizeCode } from '@/lib/inviteCode';
 import type { EnterCodeError, EnterCodeResult } from '@/types';
 
-import { mutateDb, newPet, readDb } from './db';
+import { mutateDb, readDb } from './db';
 import { hasCouple, MockServerError, requireCouple, requireUser, toCouple } from './guards';
 import { stopPartner } from './partner';
 import {
@@ -98,11 +98,7 @@ export const mockCoupleRepository: CoupleRepository = {
       stopPartner();
       // 보관 기간과 복구 정책은 명세서에서 미확정이라 바로 지움
       db.couple = null;
-      db.pet = newPet();
-      db.strokes = {};
-      db.drawings = [];
       db.messages = [];
-      db.topics = {};
       db.moods = {};
     }),
 };

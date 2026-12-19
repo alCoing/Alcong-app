@@ -6,7 +6,6 @@ import { mutateDb, readDb } from './db';
 import { hasCouple, MockServerError, paginate, requireCouple } from './guards';
 import { uid } from './id';
 import { scheduleAutoReply } from './partner';
-import { gainChatExp } from './rules';
 
 const PAGE_SIZE = 30;
 
@@ -30,7 +29,6 @@ export const mockChatRepository: ChatRepository = {
         reactions: {},
       };
       db.messages.push(m);
-      gainChatExp(db, 'me');
       return m;
     });
     scheduleAutoReply();

@@ -40,3 +40,17 @@ export function formatDate(key: DateKey): string {
 function pad(n: number) {
   return String(n).padStart(2, '0');
 }
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'] as const;
+
+/** "화" */
+export function weekdayOf(key: DateKey): string {
+  return WEEKDAYS[parseDateKey(key).getDay()];
+}
+
+/** 짧은 날짜와 요일 "26.11.24 화" */
+export function formatShortDate(key: DateKey): string {
+  const d = parseDateKey(key);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getFullYear() % 100)}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${weekdayOf(key)}`;
+}

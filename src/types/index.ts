@@ -82,142 +82,26 @@ export interface CoupleInfoInput {
   partnerNickname?: string | null;
 }
 
-// ---------- 펫 ----------
-
-/** 펫 종류 (Figma 캐릭터 이름: 알콩, 달콩, 콩콩) */
-export type PetSpecies = 'alcong' | 'dalcong' | 'kongkong';
-
-export type PetStage = 'egg' | 'baby' | 'adult';
-
-/** 서버가 계산해서 내려주는 펫 상태 */
-export interface Pet {
-  name: string | null;
-  hatched: boolean;
-  /** 부화할 때 정해짐 */
-  species: PetSpecies | null;
-  stage: PetStage;
-  /** 배고픔 0~100 (높을수록 배고픔) */
-  hunger: number;
-  /** 애정도 0~100 */
-  affection: number;
-  level: number;
-  /** 지금 레벨 안에서 모은 경험치 */
-  exp: number;
-  /** 다음 레벨까지 필요한 경험치 */
-  expToNext: number;
-  /** 오늘 남은 돌보기 횟수 */
-  careLeft: { feed: number; pat: number };
-}
-
-export type CareError = 'limit' | 'notHatched';
-
-export type CareResult = { ok: true; pet: Pet } | { ok: false; error: CareError };
-
-export interface ExpToday {
-  gained: number;
-  cap: number;
-}
-
-export interface RoomItem {
-  id: string;
-  name: string;
-  /** 얻는 방법 ("Lv.3", "100일 보상") */
-  how: string;
-  unlocked: boolean;
-  placed: boolean;
-}
-
-// ---------- 그림 ----------
-
-export interface Drawing {
-  id: string;
-  author: Who;
-  /** 이미지 URI */
-  image: string;
-  createdAt: Timestamp;
-  source: 'canvas' | 'topic';
-}
-
-export interface Stroke {
-  id: string;
-  author: Who;
-  color: string;
-  /** 캔버스 너비 대비 굵기 */
-  width: number;
-  erase: boolean;
-  /** [x0, y0, x1, y1, ...] 0~1로 정규화한 좌표 */
-  points: number[];
-}
-
-/** 실시간으로 보내는 선 조각 (30~50ms 단위로 묶은 좌표) */
-export interface StrokeChunk {
-  strokeId: string;
-  author: Who;
-  color: string;
-  width: number;
-  erase: boolean;
-  /** 이번 조각에 새로 추가된 좌표 */
-  points: number[];
-  /** 선을 다 그었는지 */
-  done: boolean;
-}
-
 // ---------- 채팅 ----------
 
-export type MessageKind = 'text' | 'image' | 'drawing' | 'sticker';
+export type MessageKind = 'text' | 'image' | 'sticker';
 
 export interface Message {
   id: string;
   author: Who;
   kind: MessageKind;
   text?: string;
-  /** 사진 URI. 그림 메시지는 그림 이미지 URI도 함께 담음 */
+  /** 사진 URI */
   image?: string;
   /** 스티커 id */
   sticker?: string;
-  drawingId?: string;
   createdAt: Timestamp;
   /** 상대가 읽은 시각 (내가 보낸 메시지 기준) */
   readAt: Timestamp | null;
   reactions: Partial<Record<Who, string>>;
 }
 
-export type SendMessageInput = Pick<Message, 'kind' | 'text' | 'image' | 'sticker' | 'drawingId'>;
-
-// ---------- 오늘의 주제 ----------
-
-export interface TopicSubmission {
-  /** 이미지 URI. 상대 그림은 둘 다 제출하거나 마감이 지나기 전까지 null */
-  image: string | null;
-  submittedAt: Timestamp;
-}
-
-export interface Topic {
-  date: DateKey;
-  title: string;
-  /** 제출 마감 (그날 자정) */
-  deadline: Timestamp;
-  mine: TopicSubmission | null;
-  partner: TopicSubmission | null;
-  /** 둘 다 제출해서 서로의 그림이 공개됐는지 */
-  revealed: boolean;
-}
-
-export type TopicDayStatus = 'both' | 'mine' | 'partner' | 'none';
-
-export interface TopicDay {
-  date: DateKey;
-  title: string;
-  status: TopicDayStatus;
-}
-
-export interface TodayTopic {
-  topic: Topic;
-  /** 둘 다 완료한 연속 일수 (🔥) */
-  streak: number;
-  /** 오늘을 포함한 최근 7일 */
-  week: TopicDay[];
-}
+export type SendMessageInput = Pick<Message, 'kind' | 'text' | 'image' | 'sticker'>;
 
 // ---------- 기분 ----------
 
@@ -232,8 +116,8 @@ export interface TodayMood {
 
 // ---------- 알림 ----------
 
-export type NotifKind =
-  'drawing' | 'chat' | 'topic' | 'drawingNow' | 'pet' | 'anniversary' | 'couple';
+/** 새 종류(데이트 기록 등)는 해당 기능 이슈에서 추가합니다 */
+export type NotifKind = 'chat' | 'anniversary' | 'couple';
 
 export interface Notif {
   id: string;
@@ -249,8 +133,6 @@ export interface Notif {
 
 export interface NotificationSettings {
   enabled: Record<NotifKind, boolean>;
-  /** 오늘의 주제 알림 시간 `HH:MM` */
-  topicTime: string;
 }
 
 // ---------- 공통 ----------
@@ -261,7 +143,7 @@ export interface Page<T> {
   nextCursor: string | null;
 }
 
-export type PresenceScreen = 'home' | 'canvas' | 'chat' | 'background';
+export type PresenceScreen = 'home' | 'chat' | 'background';
 
 export interface PresenceState {
   online: boolean;
