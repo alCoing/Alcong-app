@@ -44,7 +44,9 @@ const PROVIDER_LABEL: Record<Provider, string> = {
 const NOTIF_ROWS: readonly { kind: NotifKind; title: string; description: string }[] = [
   { kind: 'chat', title: '채팅', description: '새 메시지가 오면' },
   { kind: 'anniversary', title: '기념일', description: '100일, 1주년 등 당일' },
-  { kind: 'couple', title: '커플 연결', description: '연결 해제 등' },
+  { kind: 'dateStart', title: '데이트 시작', description: '상대가 데이트를 시작하면' },
+  { kind: 'dateSummary', title: '데이트 요약', description: '데이트 요약이 완성되면' },
+  { kind: 'notebook', title: '수첩', description: '상대가 수첩에 남기면' },
 ];
 
 type Sheet = 'name' | 'nickname' | 'startedAt' | null;
@@ -219,7 +221,7 @@ export default function SettingsScreen() {
               description={r.description}
               right={
                 <Toggle
-                  value={settings.enabled[r.kind]}
+                  value={settings.enabled[r.kind] ?? true}
                   onChange={(on) => toggleNotif(r.kind, on)}
                   accessibilityLabel={`${r.title} 알림`}
                 />

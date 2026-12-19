@@ -116,8 +116,9 @@ export interface TodayMood {
 
 // ---------- 알림 ----------
 
-/** 새 종류(데이트 기록 등)는 해당 기능 이슈에서 추가합니다 */
-export type NotifKind = 'chat' | 'anniversary' | 'couple';
+/** couple: 커플 연결·해제 같은 일반 소식(앱이 모르는 옛 종류도 여기로). dateStart: 상대가 데이트 시작, dateSummary: 요약 완료, notebook: 수첩 작성 */
+export type NotifKind =
+  'chat' | 'anniversary' | 'couple' | 'dateStart' | 'dateSummary' | 'notebook';
 
 export interface Notif {
   id: string;

@@ -90,6 +90,10 @@ export interface ApiNotificationPrefs {
   chat: boolean;
   anniversary: boolean;
   coupleEvents: boolean;
+  // TODO(서버): 서버 #35는 `date`, `journal` 토글을 예고했다. 아직 확정 전이라 없으면 켜진 것으로 본다
+  date?: boolean;
+  dateSummary?: boolean;
+  journal?: boolean;
 }
 
 export interface ApiPresign {

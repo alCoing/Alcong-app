@@ -45,7 +45,8 @@ export function pushNotif(
   ts: Timestamp = now(),
   image?: string,
 ): Notif | null {
-  if (!db.settings.enabled[kind]) return null;
+  // 옛 저장본에는 새 종류의 설정이 없다 (없으면 켜진 것)
+  if (db.settings.enabled[kind] === false) return null;
   const n: Notif = { id: uid(), kind, title, body, link, createdAt: ts, read: false };
   if (image) n.image = image;
   db.notifications = [n, ...db.notifications].slice(0, 80);
