@@ -4,16 +4,33 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { PET_SPECIES } from '@/constants/pets';
 import { useSignIn } from '@/features/auth/hooks/useSession';
 import { borderWidth, colors, radius, spacing } from '@/theme';
-import type { PetSpecies, Provider } from '@/types';
+import type { Provider } from '@/types';
 
 /** 로고 아래 캐릭터 순서와 크기 (Figma 166:3~166:8) */
-const CHARACTERS: { species: PetSpecies; width: number; height: number }[] = [
-  { species: 'dalcong', width: 112, height: 106 },
-  { species: 'alcong', width: 110, height: 140 },
-  { species: 'kongkong', width: 112, height: 106 },
+const CHARACTERS: { key: string; label: string; image: number; width: number; height: number }[] = [
+  {
+    key: 'dalcong',
+    label: '달콩',
+    image: require('@/assets/images/characters/dalkong.png'),
+    width: 112,
+    height: 106,
+  },
+  {
+    key: 'alcong',
+    label: '알콩',
+    image: require('@/assets/images/characters/alkong.png'),
+    width: 110,
+    height: 140,
+  },
+  {
+    key: 'kongkong',
+    label: '콩콩',
+    image: require('@/assets/images/characters/kongkong.png'),
+    width: 112,
+    height: 106,
+  },
 ];
 const CHARACTERS_WIDTH = CHARACTERS.reduce((sum, c) => sum + c.width, 0);
 const CHARACTERS_PADDING = spacing.lg;
@@ -58,15 +75,15 @@ export default function LoginScreen() {
 
       <View style={styles.middle}>
         <View style={styles.characters}>
-          {CHARACTERS.map(({ species, width, height }) => (
-            <View key={species} style={styles.character}>
+          {CHARACTERS.map(({ key, label, image, width, height }) => (
+            <View key={key} style={styles.character}>
               <Image
-                source={PET_SPECIES[species].image}
+                source={image}
                 style={{ width: width * charScale, height: height * charScale }}
                 contentFit="contain"
                 accessibilityIgnoresInvertColors
               />
-              <AppText color="inkSecondary">{PET_SPECIES[species].label}</AppText>
+              <AppText color="inkSecondary">{label}</AppText>
             </View>
           ))}
         </View>

@@ -9,7 +9,7 @@ type Props = {
   /** 이름 — 사진이 없으면 첫 글자를 보여 줌 */
   name: string;
   photo?: ImageSource | string | null;
-  /** 지름 (설정 32, 주제 기록 22) */
+  /** 지름 (설정 32, 작은 표시 22) */
   size?: number;
   /** 사진이 없을 때 배경. 나 primaryPale, 상대 primaryLight (Figma 138:398) */
   tone?: Extract<ColorToken, 'primaryPale' | 'primaryLight'>;

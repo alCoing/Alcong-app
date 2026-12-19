@@ -11,7 +11,7 @@ type Tone = 'plain' | 'warm' | 'pink' | 'pinkTexture' | 'green';
 const TONE: Record<Tone, { bg: ColorToken; text: ColorToken; texture: boolean }> = {
   /** 흰색 (커플 칩, "기록 ›") */
   plain: { bg: 'surface', text: 'ink', texture: false },
-  /** 따뜻한 흰색 (날짜 칩, 캔버스 주제 태그) */
+  /** 따뜻한 흰색 (날짜 칩) */
   warm: { bg: 'surfaceWarm', text: 'ink', texture: false },
   /** 연한 핑크 (홈 🔥 스탬프) */
   pink: { bg: 'primarySoft', text: 'ink', texture: false },

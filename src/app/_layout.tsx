@@ -62,14 +62,12 @@ const STEP_ROUTE: Record<Exclude<AppStep, 'loading' | 'error'>, Href> = {
   login: '/login',
   connect: '/connect',
   coupleInfo: '/couple-info',
-  petEgg: '/pet-egg',
-  petName: '/pet-name',
   app: '/',
 };
 
 /**
- * 세션·커플·펫 상태로 단계를 정하고, 그 단계의 화면만 열어 둡니다 (개발계획 3.3).
- * 단계가 바뀌면 (로그인, 연결, 부화 등) 해당 화면으로 자동 이동합니다.
+ * 세션·커플 상태로 단계를 정하고, 그 단계의 화면만 열어 둡니다 (개발계획 3.3).
+ * 단계가 바뀌면 (로그인, 연결 등) 해당 화면으로 자동 이동합니다.
  */
 function RootNavigator() {
   useRealtimeSync();
@@ -114,12 +112,6 @@ function RootNavigator() {
         <Stack.Protected guard={step === 'coupleInfo'} redirectTo={redirectTo}>
           <Stack.Screen name="(onboarding)/couple-info" />
         </Stack.Protected>
-        <Stack.Protected guard={step === 'petEgg'} redirectTo={redirectTo}>
-          <Stack.Screen name="(onboarding)/pet-egg" />
-        </Stack.Protected>
-        <Stack.Protected guard={step === 'petName'} redirectTo={redirectTo}>
-          <Stack.Screen name="(onboarding)/pet-name" options={{ animation: 'fade' }} />
-        </Stack.Protected>
         <Stack.Protected guard={step === 'app'} redirectTo={redirectTo}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="notifications" />
@@ -140,7 +132,7 @@ function RootNavigator() {
   );
 }
 
-/** 앱을 켤 때 세션·커플·펫을 불러오지 못함 */
+/** 앱을 켤 때 세션·커플을 불러오지 못함 */
 function StartupError() {
   const qc = useQueryClient();
   const [retrying, setRetrying] = useState(false);

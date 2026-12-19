@@ -12,8 +12,6 @@ import { useSession } from '@/features/auth/hooks/useSession';
 import { useCouple } from '@/features/couple/hooks/useCouple';
 import { useTodayMood } from '@/features/mood/hooks/useMood';
 import { useUnreadNotificationCount } from '@/features/notification/hooks/useNotifications';
-import { usePet } from '@/features/pet/hooks/usePet';
-import { useTodayTopic } from '@/features/topic/hooks/useTopic';
 import { usePartnerPresence } from '@/hooks/useRealtimeSync';
 import { DAY, getClockOffset, HOUR, now } from '@/lib/clock';
 import { dateKey, formatDate } from '@/lib/date';
@@ -60,8 +58,6 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
 
   const session = useSession().data;
   const couple = useCouple().data;
-  const pet = usePet().data;
-  const today = useTodayTopic().data;
   const mood = useTodayMood().data;
   const unread = useUnreadNotificationCount();
   const presence = usePartnerPresence();
@@ -82,7 +78,6 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
   // 모듈 변수라 렌더 중에 읽으면 React Compiler가 값을 고정할 수 있어서 상태로 들고 있음
   const [failingReads, setFailingReads] = useState(mockDevtools.failReads.get);
   const simulatedOffline = useNetworkStore((st) => st.simulatedOffline);
-  const partnerInCanvas = mockDevtools.partner.isInCanvas();
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.sheet}>
@@ -113,18 +108,6 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
                 ? '정보 입력 전'
                 : `우리가 만난 지 ${dPlus(couple.startedAt)}일 · ${couple.partner.name}${presence.online ? ' 접속 중' : ' 오프라인'}`}
           </StatusRow>
-          {pet ? (
-            <StatusRow label="펫">
-              {!pet.hatched
-                ? '알'
-                : `${pet.name ?? '이름 없음'} Lv.${pet.level} · 배고픔 ${pet.hunger}% · 애정도 ${pet.affection}% · 경험치 ${pet.exp}/${pet.expToNext}`}
-            </StatusRow>
-          ) : null}
-          {today ? (
-            <StatusRow label="오늘의 주제">
-              {`'${today.topic.title}' · 나 ${today.topic.mine ? '완료' : '아직'} · 상대 ${today.topic.partner ? '완료' : '아직'} · 🔥${today.streak}일`}
-            </StatusRow>
-          ) : null}
           {mood ? (
             <StatusRow label="오늘 기분">
               {`나 ${mood.mine ?? '-'} · 상대 ${mood.partner ?? '-'}`}
@@ -135,7 +118,7 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
 
         <Section title="빠른 시작">
           <ActionButton
-            label="샘플 커플로 시작 (D+97, 콩떡 Lv.3)"
+            label="샘플 커플로 시작 (D+97)"
             disabled={busy}
             onPress={run(mockDevtools.startSample)}
           />
@@ -162,28 +145,9 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
               onPress={run(mockDevtools.partner.sendMessage)}
             />
             <ActionButton
-              label="그림 보내기"
-              disabled={busy}
-              onPress={run(mockDevtools.partner.sendDrawing)}
-            />
-            <ActionButton
-              label="오늘의 주제 제출"
-              disabled={busy || !!today?.topic.partner}
-              onPress={run(mockDevtools.partner.submitTopic)}
-            />
-            <ActionButton
               label="오늘 기분 바꾸기"
               disabled={busy}
               onPress={run(mockDevtools.partner.setMood)}
-            />
-            <ActionButton
-              label={partnerInCanvas ? '캔버스에서 나가기' : '캔버스에 들어와서 그리기'}
-              disabled={busy}
-              onPress={run(
-                partnerInCanvas
-                  ? mockDevtools.partner.leaveCanvas
-                  : mockDevtools.partner.enterCanvas,
-              )}
             />
             <ActionButton
               label={presence.online ? '오프라인으로 바꾸기' : '접속 중으로 바꾸기'}
@@ -195,12 +159,12 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
 
         <Section title="시간 이동">
           <ActionButton
-            label="6시간 뒤로 (배고픔)"
+            label="6시간 뒤로"
             disabled={busy}
             onPress={run(() => mockDevtools.advanceTime(6 * HOUR))}
           />
           <ActionButton
-            label="하루 뒤로 (새 주제, 마감)"
+            label="하루 뒤로 (기념일 알림)"
             disabled={busy}
             onPress={run(() => mockDevtools.advanceTime(DAY))}
           />

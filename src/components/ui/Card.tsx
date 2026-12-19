@@ -10,7 +10,7 @@ type Props = ViewProps & {
   background?: ColorToken;
 };
 
-/** 흰 면 + 연한 외곽선 카드 (Figma: Today Topic, D-day Cover, Mood Note) */
+/** 흰 면 + 연한 외곽선 카드 (Figma: D-day Cover, Mood Note) */
 export function Card({
   rounded = 'card',
   background = 'surface',

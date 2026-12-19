@@ -1,47 +1,32 @@
-import { Image } from 'expo-image';
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Doodle, type DoodleName } from '@/components/doodle/Doodle';
 import { AppText } from '@/components/ui/AppText';
-import { PencilTexture } from '@/components/ui/PencilTexture';
-import { formatDrawingDateTime } from '@/features/drawing/format';
-import { useDrawings } from '@/features/drawing/hooks/useDrawings';
 import { borderWidth, colors, spacing } from '@/theme';
-import type { Drawing } from '@/types';
 
 import { STICKERS } from '../stickers';
 
-export type AttachMode = 'menu' | 'sticker' | 'drawing';
+export type AttachMode = 'menu' | 'sticker';
 
 type Props = {
   mode: AttachMode;
   onChangeMode: (mode: AttachMode) => void;
   onPickPhoto: () => void;
   onSendSticker: (id: string) => void;
-  onSendDrawing: (drawing: Drawing) => void;
 };
 
-/** 첨부 패널 (Figma 141:185 사진·그림·스티커, 141:300 스티커, 141:471 그림 고르기) */
-export function AttachPanel({
-  mode,
-  onChangeMode,
-  onPickPhoto,
-  onSendSticker,
-  onSendDrawing,
-}: Props) {
+/** 첨부 패널 (Figma 141:185 사진·스티커, 141:300 스티커) */
+export function AttachPanel({ mode, onChangeMode, onPickPhoto, onSendSticker }: Props) {
   return (
     <View style={styles.panel}>
       {mode === 'menu' ? (
         <View style={styles.menu}>
           <MenuItem doodle="attachPhoto" label="사진" onPress={onPickPhoto} />
-          <MenuItem doodle="attachDrawing" label="그림" onPress={() => onChangeMode('drawing')} />
           <MenuItem doodle="attachSticker" label="스티커" onPress={() => onChangeMode('sticker')} />
         </View>
-      ) : mode === 'sticker' ? (
-        <StickerPicker onBack={() => onChangeMode('menu')} onSend={onSendSticker} />
       ) : (
-        <DrawingPicker onBack={() => onChangeMode('menu')} onSend={onSendDrawing} />
+        <StickerPicker onBack={() => onChangeMode('menu')} onSend={onSendSticker} />
       )}
     </View>
   );
@@ -114,76 +99,6 @@ function StickerPicker({ onBack, onSend }: { onBack: () => void; onSend: (id: st
   );
 }
 
-function DrawingPicker({ onBack, onSend }: { onBack: () => void; onSend: (d: Drawing) => void }) {
-  const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } = useDrawings();
-  const drawings = data?.pages.flatMap((p) => p.items) ?? [];
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selected = drawings.find((d) => d.id === selectedId) ?? null;
-
-  return (
-    <>
-      <PanelHeader
-        title="보낼 그림 고르기"
-        onBack={onBack}
-        right={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="고른 그림 보내기"
-            accessibilityState={{ disabled: !selected }}
-            disabled={!selected}
-            onPress={() => selected && onSend(selected)}
-            style={[styles.sendPill, !selected && styles.disabled]}>
-            <PencilTexture />
-            <AppText variant="callout" color="white">
-              보내기
-            </AppText>
-          </Pressable>
-        }
-      />
-      {isLoading ? (
-        <ActivityIndicator color={colors.primary} style={styles.loading} />
-      ) : drawings.length === 0 ? (
-        <AppText color="inkSecondary" align="center" style={styles.loading}>
-          아직 주고받은 그림이 없어요
-        </AppText>
-      ) : (
-        <ScrollView
-          style={styles.drawingScroll}
-          contentContainerStyle={styles.drawingGrid}
-          onScroll={({ nativeEvent: e }) => {
-            const nearEnd =
-              e.contentOffset.y + e.layoutMeasurement.height > e.contentSize.height - 60;
-            if (nearEnd && hasNextPage && !isFetchingNextPage) void fetchNextPage();
-          }}
-          scrollEventThrottle={200}>
-          {drawings.map((d) => {
-            const on = d.id === selectedId;
-            return (
-              <Pressable
-                key={d.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${d.author === 'me' ? '내가 그린' : '받은'} 그림, ${formatDrawingDateTime(d.createdAt)}`}
-                accessibilityState={{ selected: on }}
-                onPress={() => setSelectedId(on ? null : d.id)}
-                style={[styles.drawing, on && styles.drawingOn]}>
-                <Image source={d.image} style={styles.drawingImage} contentFit="contain" />
-                {on ? (
-                  <View style={styles.check}>
-                    <PencilTexture />
-                    <AppText variant="input" color="white">
-                      ✓
-                    </AppText>
-                  </View>
-                ) : null}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-      )}
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
   panel: {
     backgroundColor: colors.surfaceWarm,
@@ -235,62 +150,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 4,
     gap: 2,
-  },
-  sendPill: {
-    width: 66,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  loading: {
-    marginVertical: spacing.lg,
-  },
-  drawingScroll: {
-    maxHeight: 212,
-  },
-  drawingGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    justifyContent: 'center',
-  },
-  drawing: {
-    width: 106,
-    height: 100,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    borderWidth: borderWidth.hairline,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  drawingOn: {
-    borderWidth: 3,
-    borderColor: colors.primary,
-  },
-  drawingImage: {
-    width: 88,
-    height: 88,
-  },
-  check: {
-    position: 'absolute',
-    top: 3,
-    right: 6,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
   },
 });

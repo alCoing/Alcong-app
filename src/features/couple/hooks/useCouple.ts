@@ -37,7 +37,6 @@ export function useUpdateCoupleInfo() {
     mutationFn: (input: CoupleInfoInput) => repositories.couple.updateInfo(input),
     onSuccess: (couple) => {
       qc.setQueryData(queryKeys.couple, couple);
-      qc.invalidateQueries({ queryKey: queryKeys.topic });
     },
   });
 }
