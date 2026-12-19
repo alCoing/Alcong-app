@@ -119,6 +119,7 @@ function RootNavigator() {
         <Stack.Protected guard={step === 'app'} redirectTo={redirectTo}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="date" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="notebook-page" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="widgets" />

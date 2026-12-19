@@ -7,6 +7,7 @@ import type { SvgProps } from 'react-native-svg';
 
 import ChatIcon from '@/assets/icons/tab-chat.svg';
 import HomeIcon from '@/assets/icons/tab-home.svg';
+import NotebookIcon from '@/assets/icons/tab-notebook.svg';
 import RecordsIcon from '@/assets/icons/tab-records.svg';
 import { AppText } from '@/components/ui/AppText';
 import { borderWidth, colors, radius, tabBar } from '@/theme';
@@ -17,6 +18,7 @@ const activeBlob = require('@/assets/images/textures/tab-active-blob.png');
 const TABS: Record<string, { label: string; Icon: FC<SvgProps> }> = {
   index: { label: '홈', Icon: HomeIcon },
   records: { label: '기록', Icon: RecordsIcon },
+  notebook: { label: '수첩', Icon: NotebookIcon },
   chat: { label: '채팅', Icon: ChatIcon },
 };
 
