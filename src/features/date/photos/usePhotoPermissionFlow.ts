@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 
 import {
@@ -19,40 +19,42 @@ export function usePhotoPermissionFlow(onDone: () => void) {
   const [busy, setBusy] = useState(false);
   const done = useRef(false);
 
-  const finish = useCallback(() => {
+  const finish = () => {
     if (done.current) return;
     done.current = true;
     onDone();
-  }, [onDone]);
+  };
 
-  const apply = useCallback(
-    (access: PhotoAccess) => {
-      const next = decideAfterPhotoRequest(access);
-      if (next.kind === 'done') finish();
-      else setView(next.view);
-    },
-    [finish],
-  );
+  const apply = (access: PhotoAccess) => {
+    const next = decideAfterPhotoRequest(access);
+    if (next.kind === 'done') finish();
+    else setView(next.view);
+  };
+
+  const latest = useRef({ finish, apply });
+  useEffect(() => {
+    latest.current = { finish, apply };
+  });
 
   // 이미 전체 허용이면 안내 없이 넘어간다
   useEffect(() => {
     let alive = true;
     void getPhotoAccess().then((a) => {
-      if (alive && a === 'full') finish();
+      if (alive && a === 'full') latest.current.finish();
     });
     return () => {
       alive = false;
     };
-  }, [finish]);
+  }, []);
 
   // 설정 앱에서 돌아왔을 때
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active' || view === 'intro') return;
-      void getPhotoAccess().then(apply);
+      void getPhotoAccess().then((a) => latest.current.apply(a));
     });
     return () => sub.remove();
-  }, [view, apply]);
+  }, [view]);
 
   const request = async () => {
     setBusy(true);

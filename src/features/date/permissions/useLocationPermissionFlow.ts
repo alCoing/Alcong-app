@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 
 import { useBeginDate } from '../hooks/useDateFlow';
@@ -21,22 +21,25 @@ export function useLocationPermissionFlow() {
   const [busy, setBusy] = useState(false);
   const started = useRef(false);
 
-  const finish = useCallback(async () => {
+  const finish = async () => {
     if (started.current) return;
     started.current = true;
     await begin('replace');
     // 시작에 실패하면 다시 누를 수 있게 푼다
     started.current = false;
-  }, [begin]);
+  };
 
-  const apply = useCallback(
-    async (access: LocationAccess) => {
-      const next = decideAfterRequest(access);
-      if (next.kind === 'start') await finish();
-      else setView(next.view);
-    },
-    [finish],
-  );
+  const apply = async (access: LocationAccess) => {
+    const next = decideAfterRequest(access);
+    if (next.kind === 'start') await finish();
+    else setView(next.view);
+  };
+
+  // 효과가 다시 돌지 않도록, 효과 안에서는 항상 최신 함수를 ref로 부른다 (begin이 렌더마다 새로 만들어짐)
+  const latest = useRef({ finish, apply });
+  useEffect(() => {
+    latest.current = { finish, apply };
+  });
 
   // 들어오자마자: 약관 동의가 없으면 약관으로, 이미 다 허용돼 있으면 안내 없이 시작
   useEffect(() => {
@@ -53,21 +56,21 @@ export function useLocationPermissionFlow() {
         foregroundOnlyChosen,
       });
       if (step === 'terms') router.replace('/permissions/location-terms');
-      else if (step === 'ready') await finish();
+      else if (step === 'ready') await latest.current.finish();
     })();
     return () => {
       alive = false;
     };
-  }, [finish]);
+  }, []);
 
   // 설정 앱에서 돌아왔을 때 바뀐 권한을 반영
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state !== 'active' || view === 'intro') return;
-      void getLocationAccess().then(apply);
+      void getLocationAccess().then((a) => latest.current.apply(a));
     });
     return () => sub.remove();
-  }, [view, apply]);
+  }, [view]);
 
   /** "동의하고 계속"·"다시 허용하기": 시스템 권한 팝업 */
   const request = async () => {
