@@ -14,6 +14,10 @@ const INVALIDATE: Partial<Record<RealtimeEventType, readonly (readonly string[])
   'message.read': [queryKeys.messages],
   'mood.updated': [queryKeys.mood],
   'notification.new': [queryKeys.notifications],
+  'date.started': [queryKeys.dates],
+  'date.ended': [queryKeys.dates],
+  'date.summary': [queryKeys.dates],
+  'date.photoAdded': [queryKeys.dates],
   // 빈 키는 모든 쿼리와 맞음
   resync: [[]],
 };
