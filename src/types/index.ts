@@ -149,3 +149,5 @@ export interface PresenceState {
   online: boolean;
   screen: PresenceScreen | null;
 }
+
+export * from './date';

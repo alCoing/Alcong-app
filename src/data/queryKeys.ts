@@ -10,4 +10,10 @@ export const queryKeys = {
   mood: ['mood'] as const,
   notifications: ['notifications'] as const,
   notificationSettings: ['notificationSettings'] as const,
+  dateActive: ['dates', 'active'] as const,
+  /** 앞부분(['dates'])으로 날짜 데이터를 모두 무효화 */
+  dates: ['dates'] as const,
+  dateDetail: (id: string) => ['dates', 'detail', id] as const,
+  dateMonth: (yyyyMM: string) => ['dates', 'month', yyyyMM] as const,
+  dateRecent: (limit: number) => ['dates', 'recent', limit] as const,
 };

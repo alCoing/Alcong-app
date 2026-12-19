@@ -1,5 +1,7 @@
 import type { Repositories } from '@/data/repositories';
 
+import { mockDateRepository } from '@/data/mock/date.repository';
+
 import { remoteAuthRepository } from './auth.repository';
 import { remoteChatRepository } from './chat.repository';
 import { remoteCoupleRepository } from './couple.repository';
@@ -20,4 +22,6 @@ export const remoteRepositories: Repositories = {
   mood: remoteMoodRepository,
   notification: remoteNotificationRepository,
   profile: remoteProfileRepository,
+  // TODO: 서버 데이트 API(Alcong-server #24~#35)가 나오면 서버 구현으로 교체. 그 전에는 목업을 그대로 씀
+  date: mockDateRepository,
 };

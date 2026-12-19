@@ -8,6 +8,11 @@
 import type {
   Couple,
   CoupleInfoInput,
+  DateDetail,
+  DateListItem,
+  DatePhoto,
+  DatePhotoInput,
+  DateSession,
   EnterCodeResult,
   Invite,
   Message,
@@ -19,7 +24,9 @@ import type {
   SendMessageInput,
   Session,
   TodayMood,
+  TrackPoint,
   User,
+  YearMonth,
 } from '@/types';
 
 export interface AuthRepository {
@@ -72,6 +79,34 @@ export interface ProfileRepository {
   updateCouplePhoto(uri: string | null): Promise<Couple>;
 }
 
+/** 위치 포인트를 올릴 때 쓰는 값. 기록한 사람은 서버가 로그인 정보로 정합니다 */
+export type UploadPoint = Omit<TrackPoint, 'author'>;
+
+/**
+ * 데이트 기록 (서버 Alcong-server #24~#35 순서). 커플이 없으면 읽기는 null/빈 값, 쓰기는 오류입니다.
+ */
+export interface DateRepository {
+  /** 진행 중인 데이트. 없으면 null */
+  getActive(): Promise<DateSession | null>;
+  /** 시작. 상대가 이미 시작했거나 내가 이미 시작했으면 새로 만들지 않고 그 세션을 돌려줌 */
+  start(): Promise<DateSession>;
+  /** 종료 (둘 중 누구나). 이미 끝났으면 그대로 돌려줌 */
+  end(id: string): Promise<DateSession>;
+  /** 위치 포인트 배치 업로드. clientPointId가 같은 건 무시하고 새로 저장된 개수를 돌려줌. 끝난 세션은 오류 */
+  uploadPoints(id: string, points: UploadPoint[]): Promise<{ saved: number }>;
+  /** 요약, 경로, 머문 곳, 사진 */
+  getDetail(id: string): Promise<DateDetail>;
+  /** 월별 목록 (최신순). 월 경계는 기기 시간대 기준 */
+  listMonth(yyyyMM: YearMonth): Promise<DateListItem[]>;
+  /** 최근 데이트 (최신순) */
+  listRecent(limit: number): Promise<DateListItem[]>;
+  /** 경로·사진과 함께 삭제 (둘 중 누구나) */
+  remove(id: string): Promise<void>;
+  /** 사진 등록. clientId가 같은 사진은 이미 있는 것을 돌려줌. 위치가 없으면 경로로 추정 */
+  addPhotos(id: string, photos: DatePhotoInput[]): Promise<DatePhoto[]>;
+  getPhotos(id: string): Promise<DatePhoto[]>;
+}
+
 export interface Repositories {
   auth: AuthRepository;
   couple: CoupleRepository;
@@ -79,4 +114,5 @@ export interface Repositories {
   mood: MoodRepository;
   notification: NotificationRepository;
   profile: ProfileRepository;
+  date: DateRepository;
 }

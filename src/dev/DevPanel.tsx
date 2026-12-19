@@ -154,6 +154,21 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
               disabled={busy}
               onPress={run(() => mockDevtools.partner.setOnline(!presence.online))}
             />
+            <ActionButton
+              label="데이트 시작하기"
+              disabled={busy}
+              onPress={run(mockDevtools.partner.startDate)}
+            />
+            <ActionButton
+              label="데이트 끝내기"
+              disabled={busy}
+              onPress={run(mockDevtools.partner.endDate)}
+            />
+            <ActionButton
+              label="데이트 사진 올리기"
+              disabled={busy}
+              onPress={run(mockDevtools.partner.addDatePhoto)}
+            />
           </Section>
         ) : null}
 

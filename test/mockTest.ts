@@ -1,3 +1,4 @@
+import { resetDateDbForTest } from '@/data/mock/dateDb';
 import { resetDbForTest, setFailReads } from '@/data/mock/db';
 import { stopPartner } from '@/data/mock/partner';
 
@@ -11,6 +12,7 @@ export function setupMockTest() {
       doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate'],
     });
     await resetDbForTest();
+    await resetDateDbForTest();
     setFailReads(false);
   });
 

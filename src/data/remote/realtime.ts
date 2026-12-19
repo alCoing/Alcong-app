@@ -81,6 +81,12 @@ class RemoteRealtimeClient implements RealtimeClient {
     socket.on('mood:updated', () => this.emit({ type: 'mood.updated' }));
     // 서버가 아직 보내는 옛 이벤트(펫, 주제, 그림, 캔버스)는 리스너를 달지 않아 그냥 무시됩니다
 
+    // 데이트 이벤트 (서버 #35 계획: date:started, date:ended, date:summary-ready).
+    // TODO: 서버 payload가 정해지면 맞춘다. 지금은 알림만 받아 캐시를 다시 불러온다.
+    socket.on('date:started', () => this.emit({ type: 'resync' }));
+    socket.on('date:ended', () => this.emit({ type: 'resync' }));
+    socket.on('date:summary-ready', () => this.emit({ type: 'resync' }));
+
     socket.on('chat:message', (m: ApiMessage) => {
       rememberMessageTime(m.id, Date.parse(m.createdAt));
       this.emit({ type: 'message.new', message: toMessage(m, getMyId(), null) });

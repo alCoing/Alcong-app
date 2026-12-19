@@ -3,6 +3,7 @@ import type { Repositories } from '@/data/repositories';
 import { mockAuthRepository } from './auth.repository';
 import { mockChatRepository } from './chat.repository';
 import { mockCoupleRepository } from './couple.repository';
+import { mockDateRepository } from './date.repository';
 import { mockMoodRepository } from './mood.repository';
 import { mockNotificationRepository } from './notification.repository';
 import { mockProfileRepository } from './profile.repository';
@@ -16,4 +17,5 @@ export const mockRepositories: Repositories = {
   mood: mockMoodRepository,
   notification: mockNotificationRepository,
   profile: mockProfileRepository,
+  date: mockDateRepository,
 };

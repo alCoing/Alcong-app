@@ -2,7 +2,15 @@
  * 실시간 연결 인터페이스. 실시간 서버는 서버 쪽에서 제공하고, 앱은 이 인터페이스로만 씁니다.
  * 이벤트를 받으면 react-query 캐시를 갱신합니다 (`hooks/useRealtimeSync`). 화면은 쿼리만 구독합니다.
  */
-import type { Message, Notif, PresenceScreen, PresenceState, Timestamp } from '@/types';
+import type {
+  DatePhoto,
+  DateSession,
+  Message,
+  Notif,
+  PresenceScreen,
+  PresenceState,
+  Timestamp,
+} from '@/types';
 
 export type RealtimeEvent =
   /** 상대가 내 코드를 입력해서 연결됨 */
@@ -15,6 +23,14 @@ export type RealtimeEvent =
   | { type: 'presence'; partner: PresenceState }
   | { type: 'mood.updated' }
   | { type: 'notification.new'; notification: Notif }
+  /** 상대가 데이트를 시작함 (서버 `date:started`) */
+  | { type: 'date.started'; session: DateSession }
+  /** 데이트가 끝남. 상대가 끝냈을 때 (서버 `date:ended`) */
+  | { type: 'date.ended'; session: DateSession }
+  /** 종료 요약 계산 완료 (서버 `date:summary-ready`) */
+  | { type: 'date.summary'; dateId: string }
+  /** 상대가 사진을 더함 */
+  | { type: 'date.photoAdded'; dateId: string; photo: DatePhoto }
   /** 연결이 끊겼다 이어져서 놓친 이벤트가 있을 수 있음. 화면 데이터를 모두 다시 불러옴 */
   | { type: 'resync' };
 
