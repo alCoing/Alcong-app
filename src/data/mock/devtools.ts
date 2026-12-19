@@ -6,11 +6,14 @@ import { getClockOffset, now, setClockOffset } from '@/lib/clock';
 import { mockCoupleRepository } from './couple.repository';
 import { replaceDateRecords } from './dateDb';
 import { createSampleDates } from './dateSeed';
+import { replaceNotebookPages } from './notebookDb';
+import { createSampleNotebook } from './notebookSeed';
 import { emptyDb, isFailingReads, mutateDbNow, replaceDb, setFailReads } from './db';
 import {
   partnerAcceptInvite,
   partnerAddPhoto,
   partnerEndDate,
+  partnerWriteNote,
   partnerStartDate,
   partnerSendMessage,
   partnerSetMood,
@@ -29,7 +32,9 @@ export const mockDevtools = {
   async startSample() {
     stopPartner();
     await replaceDb(createSampleDb(now(), getClockOffset()));
-    await replaceDateRecords(createSampleDates(now()));
+    const dates = createSampleDates(now());
+    await replaceDateRecords(dates);
+    await replaceNotebookPages(createSampleNotebook(dates));
     mockRealtime.setPartnerPresence({ online: true, screen: 'home' });
   },
 
@@ -58,6 +63,7 @@ export const mockDevtools = {
     stopPartner();
     await replaceDb(emptyDb());
     await replaceDateRecords([]);
+    await replaceNotebookPages([]);
     mockRealtime.setPartnerPresence({ online: true, screen: 'home' });
   },
 
@@ -72,6 +78,7 @@ export const mockDevtools = {
     startDate: partnerStartDate,
     endDate: partnerEndDate,
     addDatePhoto: partnerAddPhoto,
+    writeNote: () => partnerWriteNote(),
     setOnline: partnerSetOnline,
     isOnline: () => mockRealtime.getPartnerPresence().online,
   },

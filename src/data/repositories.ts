@@ -17,6 +17,8 @@ import type {
   Invite,
   Message,
   MoodId,
+  Notebook,
+  NotebookPage,
   Notif,
   NotificationSettings,
   Page,
@@ -107,6 +109,24 @@ export interface DateRepository {
   getPhotos(id: string): Promise<DatePhoto[]>;
 }
 
+/**
+ * 월간 수첩 '우리들의 만남' (서버 Alcong-server #33 `journal`). 데이트 1개당 1페이지.
+ * 커플이 없으면 읽기는 빈 값, 쓰기는 오류입니다.
+ */
+export interface NotebookRepository {
+  /** 페이지가 있는 달 (최신순) */
+  listMonths(): Promise<YearMonth[]>;
+  /** 한 달 수첩. 페이지가 없는 달도 표지는 돌려줌 */
+  getMonth(yyyyMM: YearMonth): Promise<Notebook>;
+  getPage(id: string): Promise<NotebookPage>;
+  /** 끝난 데이트의 페이지. 없으면 머문 곳·사진으로 초안을 만들고, 있으면 그대로 돌려줌 */
+  ensureDraftFromDate(dateId: string): Promise<NotebookPage>;
+  /** 내 한마디 저장. 빈 글은 지움. 글자 수 제한을 넘으면 잘라 저장 */
+  saveNote(pageId: string, text: string): Promise<NotebookPage>;
+  /** 페이지에 쓸 사진과 순서. 그 데이트의 사진만, 최대 개수까지 */
+  savePagePhotos(pageId: string, photoIds: string[]): Promise<NotebookPage>;
+}
+
 export interface Repositories {
   auth: AuthRepository;
   couple: CoupleRepository;
@@ -115,4 +135,5 @@ export interface Repositories {
   notification: NotificationRepository;
   profile: ProfileRepository;
   date: DateRepository;
+  notebook: NotebookRepository;
 }

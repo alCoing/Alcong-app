@@ -31,6 +31,8 @@ export type RealtimeEvent =
   | { type: 'date.summary'; dateId: string }
   /** 상대가 사진을 더함 */
   | { type: 'date.photoAdded'; dateId: string; photo: DatePhoto }
+  /** 상대가 수첩 페이지를 만들거나 고침 (서버 `journal:updated`). 월 전체를 다시 불러옴 */
+  | { type: 'notebook.updated'; pageId?: string }
   /** 연결이 끊겼다 이어져서 놓친 이벤트가 있을 수 있음. 화면 데이터를 모두 다시 불러옴 */
   | { type: 'resync' };
 

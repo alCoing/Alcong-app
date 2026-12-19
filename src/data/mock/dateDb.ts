@@ -70,6 +70,11 @@ export async function mutateDates<R>(fn: (db: DateDb) => R): Promise<R> {
   return clone(result);
 }
 
+/** 지연·실패 흉내 없이 읽기 (다른 목업 저장소가 데이트 기록을 참고할 때) */
+export async function peekDates<R>(fn: (db: DateDb) => R): Promise<R> {
+  return clone(fn(await load()));
+}
+
 /** 지연 없이 바꾸기 (가짜 상대, 개발자 패널용) */
 export async function mutateDatesNow<R>(fn: (db: DateDb) => R): Promise<R> {
   const d = await load();

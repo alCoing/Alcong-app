@@ -15,5 +15,10 @@ export const queryKeys = {
   dates: ['dates'] as const,
   dateDetail: (id: string) => ['dates', 'detail', id] as const,
   dateMonth: (yyyyMM: string) => ['dates', 'month', yyyyMM] as const,
+  /** 앞부분(['notebook'])으로 수첩 데이터를 모두 무효화 */
+  notebook: ['notebook'] as const,
+  notebookMonths: ['notebook', 'months'] as const,
+  notebookMonth: (yyyyMM: string) => ['notebook', 'month', yyyyMM] as const,
+  notebookPage: (id: string) => ['notebook', 'page', id] as const,
   dateRecent: (limit: number) => ['dates', 'recent', limit] as const,
 };

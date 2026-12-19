@@ -87,6 +87,9 @@ class RemoteRealtimeClient implements RealtimeClient {
     socket.on('date:ended', () => this.emit({ type: 'resync' }));
     socket.on('date:summary-ready', () => this.emit({ type: 'resync' }));
 
+    // 수첩 (서버 #35 계획: journal:updated). 서버 payload가 정해지면 pageId를 담아 보낸다
+    socket.on('journal:updated', () => this.emit({ type: 'notebook.updated' }));
+
     socket.on('chat:message', (m: ApiMessage) => {
       rememberMessageTime(m.id, Date.parse(m.createdAt));
       this.emit({ type: 'message.new', message: toMessage(m, getMyId(), null) });

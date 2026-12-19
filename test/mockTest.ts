@@ -1,4 +1,5 @@
 import { resetDateDbForTest } from '@/data/mock/dateDb';
+import { resetNotebookDbForTest } from '@/data/mock/notebookDb';
 import { resetDbForTest, setFailReads } from '@/data/mock/db';
 import { stopPartner } from '@/data/mock/partner';
 
@@ -13,6 +14,7 @@ export function setupMockTest() {
     });
     await resetDbForTest();
     await resetDateDbForTest();
+    await resetNotebookDbForTest();
     setFailReads(false);
   });
 
