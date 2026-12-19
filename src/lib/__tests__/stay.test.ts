@@ -55,6 +55,15 @@ describe('detectStays', () => {
     expect(stays[0].endedAt - stays[0].startedAt).toBeGreaterThanOrEqual(38 * MIN);
   });
 
+  it('가만히 있을 땐 점이 거의 안 오고 떠날 때 한 점만 와도 머문 곳으로 본다', () => {
+    // 위치 추적은 움직일 때만 점을 주므로 도착 점과 출발 직후 점 사이가 1시간이다
+    const points = [
+      { lat: 37.54, lng: 127.04, recordedAt: T0 },
+      { lat: 37.54008, lng: 127.04, recordedAt: T0 + 60 * MIN },
+    ];
+    expect(detectStays(points)).toHaveLength(1);
+  });
+
   it('빈 입력', () => {
     expect(detectStays([])).toEqual([]);
   });
