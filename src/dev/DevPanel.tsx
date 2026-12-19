@@ -7,6 +7,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { isUsingFakeRoute, setUseFakeRoute } from '@/features/date/location/devLocation';
 import { mockDevtools } from '@/data/mock/devtools';
 import { useSession } from '@/features/auth/hooks/useSession';
 import { useCouple } from '@/features/couple/hooks/useCouple';
@@ -77,6 +78,7 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
   const offset = getClockOffset();
   // 모듈 변수라 렌더 중에 읽으면 React Compiler가 값을 고정할 수 있어서 상태로 들고 있음
   const [failingReads, setFailingReads] = useState(mockDevtools.failReads.get);
+  const [fakeRoute, setFakeRoute] = useState(isUsingFakeRoute);
   const simulatedOffline = useNetworkStore((st) => st.simulatedOffline);
 
   return (
@@ -213,6 +215,19 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
             disabled={busy}
             onPress={run(() => setSimulatedOffline(!simulatedOffline))}
           />
+        </Section>
+
+        <Section title="데이트 위치">
+          <ActionButton
+            label={fakeRoute ? '가짜 이동 경로 끄기' : '가짜 이동 경로 재생 켜기'}
+            onPress={() => {
+              setUseFakeRoute(!fakeRoute);
+              setFakeRoute(!fakeRoute);
+            }}
+          />
+          <AppText variant="caption" color="inkSecondary">
+            켜 두고 데이트를 시작하면 성수동~왕십리를 걷는 경로가 재생돼요.
+          </AppText>
         </Section>
 
         <Section title="기타">

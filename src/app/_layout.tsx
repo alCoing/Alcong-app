@@ -14,6 +14,7 @@ import { onSessionExpired } from '@/data';
 import { createQueryClient, setupQueryFocus } from '@/data/queryClient';
 import { DevPanel } from '@/dev/DevPanel';
 import { useAppStep, type AppStep } from '@/features/auth/hooks/useAppStep';
+import { DateTracker } from '@/features/date/components/DateTracker';
 import { LockScreen } from '@/features/lock/components/LockScreen';
 import { loadLock, useLockStore, watchAppState } from '@/features/lock/store';
 import { NotificationBanner } from '@/features/notification/components/NotificationBanner';
@@ -114,6 +115,7 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={step === 'app'} redirectTo={redirectTo}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="date" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="widgets" />
@@ -123,6 +125,7 @@ function RootNavigator() {
         <Stack.Screen name="dev/catalog" />
       </Stack>
       {step === 'app' ? <NotificationBanner /> : null}
+      {step === 'app' ? <DateTracker /> : null}
       {step === 'app' ? <WidgetSync /> : null}
       {step === 'app' ? <PushSync /> : null}
       {step === 'app' && locked ? <LockScreen /> : null}
