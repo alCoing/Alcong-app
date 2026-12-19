@@ -258,7 +258,7 @@ export default function SettingsScreen() {
         </ListGroup>
 
         <AppText variant="footnote" color="inkFaint" align="center" style={styles.section}>
-          알콩 · 둘이서 쓰는 그림일기
+          알콩 · 둘이서 남기는 데이트 기록
         </AppText>
       </ScrollView>
 

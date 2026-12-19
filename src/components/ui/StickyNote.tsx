@@ -14,7 +14,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** 펫 옆에 붙은 포스트잇 버튼 (Figma: Sticky 밥 주기 130:130, 쓰다듬기 130:135) */
+/** 포스트잇 모양 버튼 (Figma: Sticky 밥 주기 130:130, 쓰다듬기 130:135) */
 export function StickyNote({ title, counter, onPress, disabled, style }: Props) {
   return (
     <Pressable

@@ -69,7 +69,7 @@ export default function LoginScreen() {
           </View>
         </View>
         <AppText variant="display" color="primary" align="center">
-          둘이서 쓰는 그림일기
+          둘이서 남기는 데이트 기록
         </AppText>
       </View>
 
