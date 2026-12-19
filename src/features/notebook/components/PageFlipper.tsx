@@ -65,7 +65,8 @@ export function PageFlipper({ count, index, onIndexChange, width, height, render
     // 세로 스크롤·시트와 겹치지 않게 가로로 충분히 움직였을 때만 시작
     activeOffsetX: [-12, 12],
     failOffsetY: [-24, 24],
-    onBegin: () => {
+    // 눌렀을 뿐 가로로 끌지 않으면(탭, 세로 스크롤) 진행 중인 넘김 애니메이션을 건드리지 않는다
+    onActivate: () => {
       'worklet';
       cancelAnimation(pos);
       start.set(pos.get());
