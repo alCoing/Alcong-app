@@ -17,7 +17,7 @@ export function useStartDateFlow() {
   const join = useDateDeviceStore((s) => s.join);
 
   const run = async () => {
-    const permission = await ensureLocationPermission();
+    const { status: permission } = await ensureLocationPermission();
     if (permission !== 'granted') {
       Alert.alert(
         '위치 권한이 필요해요',

@@ -31,6 +31,7 @@ export default function DateActiveScreen() {
   const guide = useMascotGuide('date.inProgress');
   const livePoints = useLiveTrack((s) => s.points);
   const trackError = useLiveTrack((s) => s.error);
+  const background = useLiveTrack((s) => s.background);
 
   // 상대가 끝냈거나 이미 끝난 데이트면 이 화면에 머물 이유가 없음
   const lastId = useRef<string | null>(null);
@@ -85,6 +86,10 @@ export default function DateActiveScreen() {
         {trackError ? (
           <AppText variant="caption" color="primary" align="center">
             {trackError}
+          </AppText>
+        ) : background === false ? (
+          <AppText variant="caption" color="inkTertiary" align="center">
+            앱을 켜 둔 동안만 기록돼요. 화면을 꺼도 기록하려면 위치를 ‘항상 허용’으로 바꿔 주세요.
           </AppText>
         ) : guide.visible ? (
           <MascotGuide {...guide.props} />

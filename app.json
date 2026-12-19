@@ -51,7 +51,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "데이트 중 두 사람의 현재 위치를 지도에 보여 주기 위해 위치를 사용해요."
+          "locationWhenInUsePermission": "데이트 중 두 사람의 현재 위치를 지도에 보여 주기 위해 위치를 사용해요.",
+          "locationAlwaysAndWhenInUsePermission": "화면을 꺼도 데이트 동안의 이동 경로가 끊기지 않게 기록하려고 위치를 항상 사용해요. 데이트를 끝내면 바로 멈춰요.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
