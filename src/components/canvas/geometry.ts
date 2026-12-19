@@ -2,7 +2,7 @@
  * 선 좌표 계산. Skia를 직접 부르지 않아서 테스트할 수 있습니다.
  * `traceStroke`는 UI 스레드(그리는 중인 선)와 JS 스레드 양쪽에서 씁니다.
  */
-import type { Stroke } from '@/types';
+import type { Stroke } from './types';
 
 import { ERASER_SCALE } from './constants';
 
@@ -57,10 +57,7 @@ export function appendStroke(strokes: readonly Stroke[], stroke: Stroke): Stroke
   return [...strokes, stroke];
 }
 
-/** 실행 취소할 내 마지막 선 */
-export function lastStrokeOf(strokes: readonly Stroke[], author: Stroke['author']) {
-  for (let i = strokes.length - 1; i >= 0; i--) {
-    if (strokes[i].author === author) return strokes[i];
-  }
-  return undefined;
+/** 실행 취소할 마지막 선 */
+export function lastStrokeOf(strokes: readonly Stroke[]) {
+  return strokes[strokes.length - 1];
 }
