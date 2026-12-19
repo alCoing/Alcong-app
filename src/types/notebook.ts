@@ -17,8 +17,17 @@ export interface PageAttachment {
   id: string;
   kind: 'drawing';
   uri: string;
+  /** 그림 가로/세로 비율 (페이지에 붙일 때 모양을 맞춤) */
+  aspect: number;
   author: Who;
   createdAt: Timestamp;
+}
+
+/** 손그림 첨부를 올릴 때 보내는 값. 서버는 presign 업로드 뒤 주소를 받고, 목업은 로컬 주소를 그대로 둡니다 */
+export interface PageAttachmentInput {
+  kind: 'drawing';
+  uri: string;
+  aspect: number;
 }
 
 /**

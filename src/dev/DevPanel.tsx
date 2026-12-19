@@ -178,6 +178,11 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
               disabled={busy}
               onPress={run(mockDevtools.partner.writeNote)}
             />
+            <ActionButton
+              label="수첩에 스티커 붙이기"
+              disabled={busy}
+              onPress={run(mockDevtools.partner.addSticker)}
+            />
           </Section>
         ) : null}
 

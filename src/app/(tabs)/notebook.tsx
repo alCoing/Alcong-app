@@ -176,6 +176,17 @@ export default function NotebookScreen() {
               onPress={() => setNoteOpen(true)}
             />
             <Button
+              label="꾸미기"
+              variant="outline"
+              size="pill"
+              onPress={() =>
+                router.push({
+                  pathname: '/notebook-page/[pageId]/decorate',
+                  params: { pageId: current.id },
+                })
+              }
+            />
+            <Button
               label="사진 고르기"
               variant="outline"
               size="pill"

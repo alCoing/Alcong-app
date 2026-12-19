@@ -4,7 +4,7 @@ import { repositories } from '@/data';
 import { queryKeys } from '@/data/queryKeys';
 import { now } from '@/lib/clock';
 import { normalizeNote } from '@/lib/notebook';
-import type { Notebook, NotebookPage, YearMonth } from '@/types';
+import type { Notebook, NotebookPage, PageAttachment, PagePlacement, YearMonth } from '@/types';
 
 /** 페이지가 있는 달 (최신순) */
 export function useNotebookMonths() {
@@ -88,6 +88,87 @@ export function useSavePagePhotos() {
   return useMutation({
     mutationFn: ({ pageId, photoIds }: { pageId: string; photoIds: string[] }) =>
       repositories.notebook.savePagePhotos(pageId, photoIds),
+    onSuccess: (saved) => applySavedPage(qc, saved),
+  });
+}
+
+/** 아직 서버(저장소)에 올리지 않은 손그림. 저장할 때 첨부로 등록한다 */
+export type LocalDrawing = { uri: string; aspect: number };
+
+/** 꾸미기 저장에 필요한 계산 (순수): 어떤 첨부를 올리고 지울지, 배치의 임시 id를 실제 id로 바꾸기 전 상태 */
+export function planDecorationSave(
+  page: Pick<NotebookPage, 'attachments'>,
+  placements: readonly PagePlacement[],
+  locals: Record<string, LocalDrawing>,
+) {
+  const used = new Set(placements.filter((p) => p.kind === 'drawing').map((p) => p.refId));
+  return {
+    /** 새로 올릴 그림 (배치에 쓰이는 것만) */
+    upload: Object.entries(locals).filter(([tempId]) => used.has(tempId)),
+    /** 배치에서 빠져 지울 기존 첨부 */
+    remove: page.attachments.filter((a) => !used.has(a.id)).map((a) => a.id),
+  };
+}
+
+/**
+ * 꾸밈 저장: 새 손그림을 첨부로 올리고, 안 쓰는 첨부는 지우고, 배치를 저장한다.
+ * 수첩 화면에는 저장이 끝나기 전에 바로 반영하고(낙관적), 실패하면 되돌린다.
+ */
+export function useSaveDecoration() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      page,
+      placements,
+      locals,
+    }: {
+      page: NotebookPage;
+      placements: PagePlacement[];
+      locals: Record<string, LocalDrawing>;
+    }) => {
+      const plan = planDecorationSave(page, placements, locals);
+      const idMap: Record<string, string> = {};
+      for (const [tempId, drawing] of plan.upload) {
+        const attachment = await repositories.notebook.addAttachment(page.id, {
+          kind: 'drawing',
+          uri: drawing.uri,
+          aspect: drawing.aspect,
+        });
+        idMap[tempId] = attachment.id;
+      }
+      for (const id of plan.remove) await repositories.notebook.removeAttachment(page.id, id);
+      const mapped = placements.map((p) =>
+        p.kind === 'drawing' && idMap[p.refId] ? { ...p, refId: idMap[p.refId] } : p,
+      );
+      return repositories.notebook.savePlacements(page.id, mapped);
+    },
+    onMutate: async ({ page, placements, locals }) => {
+      await qc.cancelQueries({ queryKey: queryKeys.notebook });
+      const before = qc.getQueryData<NotebookPage>(queryKeys.notebookPage(page.id)) ?? page;
+      const plan = planDecorationSave(page, placements, locals);
+      const removed = new Set(plan.remove);
+      patchPageInCache(qc, page.id, page.month, (p) => ({
+        ...p,
+        placements,
+        attachments: [
+          ...p.attachments.filter((a) => !removed.has(a.id)),
+          ...plan.upload.map(([id, d]): PageAttachment => ({
+            id,
+            kind: 'drawing',
+            uri: d.uri,
+            aspect: d.aspect,
+            author: 'me',
+            createdAt: now(),
+          })),
+        ],
+        draft: false,
+      }));
+      return { before };
+    },
+    onError: (_e, { page }, ctx) => {
+      if (ctx) patchPageInCache(qc, page.id, page.month, () => ctx.before);
+      void qc.invalidateQueries({ queryKey: queryKeys.notebook });
+    },
     onSuccess: (saved) => applySavedPage(qc, saved),
   });
 }

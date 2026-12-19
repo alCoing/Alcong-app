@@ -32,18 +32,20 @@ function makeSurface(width: number, height: number): SkSurface {
 /**
  * 선들을 흰 바탕 PNG data URI로 그림.
  * `width`×`height`는 캔버스 화면 크기, `scale`배로 크게 뽑습니다.
+ * `background`를 `null`로 주면 바탕 없이(투명) 선만 뽑습니다 (수첩에 붙이는 손그림).
  */
 export function renderStrokesToPng(
   strokes: readonly Stroke[],
   width: number,
   height: number,
   scale = 2,
+  background: string | null = '#FFFFFF',
 ): string {
   const w = width * scale;
   const h = height * scale;
   const surface = makeSurface(w, h);
   const canvas = surface.getCanvas();
-  canvas.clear(Skia.Color('#FFFFFF'));
+  canvas.clear(Skia.Color(background ?? '#00000000'));
 
   // 지우개가 흰 바탕까지 지우지 않도록 선만 따로 한 겹에 그림
   canvas.saveLayer();

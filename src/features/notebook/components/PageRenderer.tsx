@@ -7,6 +7,7 @@ import { SketchBorder } from '@/components/ui/SketchBorder';
 import { borderWidth, colors, notebook, radius, type ColorToken } from '@/theme';
 import type { NotebookPage, Who } from '@/types';
 
+import { PlacementLayer } from './PlacementView';
 import { PAGE_REGIONS, photoSlots, regionToPixels } from '../pageLayout';
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
   partnerName: string;
   /** 내 한마디를 누름 (없으면 누를 수 없음) */
   onPressMyNote?: () => void;
-  /** 사진 위에 얹는 꾸밈 (손그림·스티커). 꾸미기 화면과 읽기 화면이 같은 모양으로 그린다 */
+  /** 꾸미기 화면이 꾸밈 층을 직접 그릴 때 넘긴다. 없으면 저장된 꾸밈(스티커·손그림)을 읽기 전용으로 그린다 */
   overlay?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -187,11 +188,14 @@ export const PageRenderer = memo(function PageRenderer({
         />
       </View>
 
-      {overlay ? (
-        <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          {overlay}
-        </View>
-      ) : null}
+      {overlay ?? (
+        <PlacementLayer
+          placements={page.placements}
+          attachments={page.attachments}
+          width={width}
+          height={height}
+        />
+      )}
 
       <SketchBorder radius={radius.note} seed={page.id.length + 3} />
     </View>
