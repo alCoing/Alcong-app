@@ -21,8 +21,11 @@ type Props = {
   onSelectDate?: (date: string) => void;
   onPrevMonth?: () => void;
   onNextMonth?: () => void;
+  /** 표시 이름 (접근성 라벨과 범례). 빈 글자는 범례에서 뺀다. 기본은 "둘 다 완료" / "한 명만" */
+  labels?: { both: string; one: string };
 };
 
+const DEFAULT_LABELS = { both: '둘 다 완료', one: '한 명만' };
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /**
@@ -38,6 +41,7 @@ export function MonthCalendar({
   onSelectDate,
   onPrevMonth,
   onNextMonth,
+  labels = DEFAULT_LABELS,
 }: Props) {
   const first = dayjs(month).startOf('month');
   const todayKey = today ?? dayjs().format('YYYY-MM-DD');
@@ -100,7 +104,7 @@ export function MonthCalendar({
               onPress={() => onSelectDate?.(date)}
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
-              accessibilityLabel={`${dayjs(date).format('M월 D일')}${mark === 'both' ? ', 둘 다 완료' : mark === 'one' ? ', 한 명만' : ''}`}
+              accessibilityLabel={`${dayjs(date).format('M월 D일')}${mark === 'both' ? `, ${labels.both}` : mark === 'one' ? `, ${labels.one}` : ''}`}
               style={styles.dayCell}>
               <View
                 style={[
@@ -120,18 +124,22 @@ export function MonthCalendar({
       </View>
 
       <View style={styles.legend}>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, styles.legendBoth]} />
-          <AppText variant="footnote" color="inkSecondary">
-            둘 다 완료
-          </AppText>
-        </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, styles.legendOne]} />
-          <AppText variant="footnote" color="inkSecondary">
-            한 명만
-          </AppText>
-        </View>
+        {labels.both ? (
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.legendBoth]} />
+            <AppText variant="footnote" color="inkSecondary">
+              {labels.both}
+            </AppText>
+          </View>
+        ) : null}
+        {labels.one ? (
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.legendOne]} />
+            <AppText variant="footnote" color="inkSecondary">
+              {labels.one}
+            </AppText>
+          </View>
+        ) : null}
       </View>
     </Card>
   );
