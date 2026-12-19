@@ -7,7 +7,7 @@ import { uid } from '@/lib/id';
 import { getLocationSource } from '../location/devLocation';
 import { stopBackgroundTracking } from '../location/backgroundSource';
 import { ingestFixes } from '../location/ingest';
-import { dropPending, flushPoints } from '../location/recorder';
+import { dropPending, flushPoints } from '../location/uploader';
 import type { LocationFix } from '../location/types';
 import { useDateDeviceStore, useLiveTrack } from '../store';
 
