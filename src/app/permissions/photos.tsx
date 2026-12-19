@@ -29,8 +29,7 @@ export default function PhotoPermissionScreen() {
   const { dateId } = useLocalSearchParams<{ dateId?: string }>();
 
   const onDone = useCallback(() => {
-    // 사진 고르기 화면은 사진 모으기 작업에서 추가된다. 그때까지 dateId를 넘기는 곳은 없다
-    if (dateId) router.replace({ pathname: '/date/photos/[id]', params: { id: dateId } } as never);
+    if (dateId) router.replace({ pathname: '/date/photos/[id]', params: { id: dateId } });
     else router.back();
   }, [dateId]);
 

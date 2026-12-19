@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { isUsingFakeRoute, setUseFakeRoute } from '@/features/date/location/devLocation';
+import { isUsingFakePhotos, setUseFakePhotos } from '@/features/date/photos/devSource';
 import { mockDevtools } from '@/data/mock/devtools';
 import { useSession } from '@/features/auth/hooks/useSession';
 import { useCouple } from '@/features/couple/hooks/useCouple';
@@ -79,6 +80,7 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
   // 모듈 변수라 렌더 중에 읽으면 React Compiler가 값을 고정할 수 있어서 상태로 들고 있음
   const [failingReads, setFailingReads] = useState(mockDevtools.failReads.get);
   const [fakeRoute, setFakeRoute] = useState(isUsingFakeRoute);
+  const [fakePhotos, setFakePhotos] = useState(isUsingFakePhotos);
   const simulatedOffline = useNetworkStore((st) => st.simulatedOffline);
 
   return (
@@ -227,6 +229,20 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
           />
           <AppText variant="caption" color="inkSecondary">
             켜 두고 데이트를 시작하면 성수동~왕십리를 걷는 경로가 재생돼요.
+          </AppText>
+        </Section>
+
+        <Section title="데이트 사진">
+          <ActionButton
+            label={fakePhotos ? '가짜 사진 3장 끄기' : '가짜 사진 3장 추가'}
+            onPress={() => {
+              setUseFakePhotos(!fakePhotos);
+              setFakePhotos(!fakePhotos);
+            }}
+          />
+          <AppText variant="caption" color="inkSecondary">
+            켜 두면 사진 권한 없이도 데이트 시간대에 찍힌 사진 3장(위치 없음 2, 있음 1)이 찾아져요.
+            진행 화면의 사진 개수와 올리기 화면을 확인할 수 있어요.
           </AppText>
         </Section>
 

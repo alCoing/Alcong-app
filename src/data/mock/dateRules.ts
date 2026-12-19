@@ -76,11 +76,19 @@ export function toListItem(rec: DateRecord): DateListItem {
 
 export function newPhoto(
   rec: DateRecord,
-  input: { uri: string; takenAt: number; lat: number | null; lng: number | null; clientId: string },
+  input: {
+    uri: string;
+    takenAt: number;
+    lat: number | null;
+    lng: number | null;
+    clientId: string;
+    locationEstimated?: boolean;
+  },
   author: Who,
 ): DatePhoto {
   let { lat, lng } = input;
-  let locationEstimated = false;
+  // 앱이 이미 경로로 추정해서 보낸 위치도 추정값으로 표시한다
+  let locationEstimated = !!input.locationEstimated && lat !== null && lng !== null;
   if (lat === null || lng === null) {
     const est = estimateLocation(rec.tracks, input.takenAt);
     lat = est?.lat ?? null;

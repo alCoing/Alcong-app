@@ -2,6 +2,7 @@ import { mockRepositories as repo } from '@/data/mock';
 import { mockDevtools } from '@/data/mock/devtools';
 import { mockRealtime } from '@/data/mock/realtime';
 import { MINUTE } from '@/lib/clock';
+import { photoClientId } from '@/features/date/photos/clientId';
 import { uid } from '@/lib/id';
 
 import { setupMockTest } from '../../../../test/mockTest';
@@ -136,6 +137,22 @@ describe('목업 데이트 기록', () => {
         { ...input, clientId: 'late', takenAt: s.startedAt + 5 * 60 * MINUTE },
       ]),
     ).rejects.toMatchObject({ code: 'conflict' });
+    expect(await repo.date.getPhotos(s.id)).toHaveLength(1);
+  });
+
+  it('사진: 앱이 추정한 위치는 추정으로 표시되고, 사진 앱 ID로 만든 clientId는 두 번 올려도 한 번만 등록', async () => {
+    const s = await repo.date.start();
+    const input = {
+      uri: 'file:///b.jpg',
+      takenAt: s.startedAt + MINUTE,
+      lat: 37.1,
+      lng: 127.1,
+      locationEstimated: true,
+      clientId: photoClientId('ph-asset-9'),
+    };
+    const [first] = await repo.date.addPhotos(s.id, [input]);
+    expect(first).toMatchObject({ lat: 37.1, locationEstimated: true });
+    await repo.date.addPhotos(s.id, [{ ...input, uri: 'file:///b-again.jpg' }]);
     expect(await repo.date.getPhotos(s.id)).toHaveLength(1);
   });
 
