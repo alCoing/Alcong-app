@@ -8,11 +8,3 @@ export type WidgetEntry = { date: Date; props: WidgetProps };
 
 /** 타임라인 적용. 첫 항목이 지금 값 */
 export function updateWidgets(_entries: WidgetEntry[]): void {}
-
-/** 그림을 위젯 공유 폴더에 저장. 이 플랫폼에는 위젯이 없으므로 저장하지 않음 */
-export async function saveWidgetImage(
-  _src: string | number | null,
-  _name: string,
-): Promise<string | null> {
-  return null;
-}

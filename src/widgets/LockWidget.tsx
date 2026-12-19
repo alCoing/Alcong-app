@@ -1,11 +1,11 @@
-import { AccessoryWidgetBackground, ProgressView, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { AccessoryWidgetBackground, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import { containerBackground, font, lineLimit, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { EMPTY_WIDGET_PROPS, type WidgetProps, withoutNulls } from '@/features/widget/data';
 
 /**
- * 잠금화면 위젯 (iOS 16+, Figma 142:217 아래): 원형 D+N, 사각형 펫 배고픔, 한 줄.
+ * 잠금화면 위젯 (iOS 16+, Figma 142:217 아래): 원형 D+N, 사각형 D+N 글, 한 줄.
  * 잠금화면에서는 시스템이 흑백으로 칠하므로 색을 정하지 않습니다.
  */
 const LockWidget = createWidget<WidgetProps>(
@@ -27,11 +27,11 @@ const LockWidget = createWidget<WidgetProps>(
         <VStack
           alignment="leading"
           spacing={4}
-          modifiers={[containerBackground('clear', 'widget'), widgetURL('alcong:///pet')]}>
-          <Text modifiers={[font({ size: 15, weight: 'semibold' }), lineLimit(1)]}>
-            {props.petStatus}
+          modifiers={[containerBackground('clear', 'widget'), widgetURL('alcong:///')]}>
+          <Text modifiers={[font({ size: 13 }), lineLimit(1)]}>우리가 만난 지</Text>
+          <Text modifiers={[font({ size: 22, weight: 'bold' }), lineLimit(1)]}>
+            {props.daysText}
           </Text>
-          <ProgressView value={props.hungerRatio} />
         </VStack>
       );
     }
