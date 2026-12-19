@@ -56,6 +56,11 @@ export const GUIDES = {
     text: '데이트를 시작하면 가는 길과 머문 곳, 찍은 사진을 알아서 모아 줘요.',
     frequency: 'once',
   },
+  'tip.photoPins': {
+    pose: 'think',
+    text: '사진 핀을 누르면 그 자리에서 찍은 사진을 볼 수 있어요. 겹친 핀은 확대하면 풀려요.',
+    frequency: 'once',
+  },
   'date.beforeStart': {
     pose: 'cheer',
     text: '오늘은 어디로 가 볼까요? 준비되면 시작을 눌러 줘요.',
