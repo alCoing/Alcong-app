@@ -5,9 +5,12 @@
  */
 import { now } from '@/lib/clock';
 import { dateKey } from '@/lib/date';
-import type { Message, MoodId, Notif } from '@/types';
+import type { DateSession, Message, MoodId, Notif } from '@/types';
 
 import { mutateDbNow, type MockDb } from './db';
+import { mutateDatesNow } from './dateDb';
+import { finalizeRecord, newPhoto } from './dateRules';
+import { placeholderPhoto } from './dateSeed';
 import { uid } from './id';
 import { mockRealtime } from './realtime';
 import { partnerLabel, pushNotif, startCouple } from './rules';
@@ -133,4 +136,60 @@ export async function partnerSetMood(mood: MoodId = pick(MOODS)) {
 
 export function partnerSetOnline(online: boolean) {
   mockRealtime.setPartnerPresence({ online, screen: online ? 'home' : null });
+}
+
+// ---------- 데이트 ----------
+
+/** 상대가 데이트를 시작함. 이미 진행 중이면 아무 일도 없음 */
+export async function partnerStartDate() {
+  const session = await mutateDatesNow((db) => {
+    if (db.records.some((r) => r.session.status === 'ACTIVE')) return null;
+    const s: DateSession = {
+      id: uid(),
+      status: 'ACTIVE',
+      startedBy: 'partner',
+      startedAt: now(),
+      endedAt: null,
+      summary: null,
+      summaryState: 'pending',
+    };
+    db.records.push({ session: s, tracks: [], stays: [], photos: [] });
+    return s;
+  });
+  if (session) mockRealtime.emit({ type: 'date.started', session });
+}
+
+/** 상대가 진행 중인 데이트를 끝냄 */
+export async function partnerEndDate() {
+  const session = await mutateDatesNow((db) => {
+    const rec = db.records.find((r) => r.session.status === 'ACTIVE');
+    if (!rec) return null;
+    finalizeRecord(rec);
+    return rec.session;
+  });
+  if (!session) return;
+  mockRealtime.emit({ type: 'date.ended', session });
+  mockRealtime.emit({ type: 'date.summary', dateId: session.id });
+}
+
+/** 상대가 진행 중인 데이트에 사진을 더함 (색 블록) */
+export async function partnerAddPhoto() {
+  const result = await mutateDatesNow((db) => {
+    const rec = db.records.find((r) => r.session.status === 'ACTIVE');
+    if (!rec) return null;
+    const photo = newPhoto(
+      rec,
+      {
+        uri: placeholderPhoto(rec.photos.length),
+        takenAt: now(),
+        lat: null,
+        lng: null,
+        clientId: uid(),
+      },
+      'partner',
+    );
+    rec.photos.push(photo);
+    return { dateId: rec.session.id, photo };
+  });
+  if (result) mockRealtime.emit({ type: 'date.photoAdded', ...result });
 }
