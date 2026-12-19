@@ -5,7 +5,7 @@ import { Mascot } from '@/components/mascot/Mascot';
 
 // 공통 setup의 reanimated mock이 이 버전에서 초기화에 실패해서, 이 테스트에서는 직접 만든 가짜를 쓴다
 jest.mock('react-native-reanimated', () => {
-  const { View } = require('react-native');
+  const { View } = jest.requireActual('react-native');
   const timing = (v: number) => v;
   return {
     __esModule: true,
