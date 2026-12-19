@@ -1,3 +1,6 @@
+// 백그라운드 위치 태스크는 앱 시작 때 가장 먼저 등록돼야 한다 (앱이 꺼진 뒤 깨어나도 찾을 수 있게)
+import '@/features/date/location/backgroundTask';
+
 import { QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { router, Stack, type Href } from 'expo-router';

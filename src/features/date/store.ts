@@ -39,9 +39,11 @@ type LiveTrack = {
   points: TrackPoint[];
   /** 위치를 받지 못하는 이유 (권한 없음 등). 없으면 null */
   error: string | null;
+  /** 화면이 꺼져도 기록되는지 (항상 허용 권한). false면 앱을 켜 둔 동안만, 아직 모르면 null */
+  background: boolean | null;
   start: (sessionId: string, initial?: TrackPoint[]) => void;
   add: (point: TrackPoint) => void;
-  setError: (error: string | null) => void;
+  setStatus: (status: { error: string | null; background: boolean }) => void;
   clear: () => void;
 };
 
@@ -50,8 +52,9 @@ export const useLiveTrack = create<LiveTrack>((set) => ({
   sessionId: null,
   points: [],
   error: null,
+  background: null,
   start: (sessionId, initial = []) => set({ sessionId, points: initial, error: null }),
   add: (point) => set((s) => ({ points: [...s.points, point] })),
-  setError: (error) => set({ error }),
-  clear: () => set({ sessionId: null, points: [], error: null }),
+  setStatus: (status) => set(status),
+  clear: () => set({ sessionId: null, points: [], error: null, background: null }),
 }));
