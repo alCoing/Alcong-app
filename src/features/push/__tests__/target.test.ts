@@ -6,6 +6,18 @@ describe('pushTarget', () => {
     expect(pushTarget({ type: 'ANNIVERSARY' })).toBe('/');
   });
 
+  it('새 종류는 서버 딥링크가 있으면 그 화면으로, 없으면 종류별 기본 화면으로', () => {
+    expect(pushTarget({ type: 'DATE_STARTED' })).toBe('/');
+    expect(pushTarget({ type: 'DATE_SUMMARY_READY', deeplink: 'alcong://date/d1' })).toBe(
+      '/date/d1',
+    );
+    expect(pushTarget({ type: 'DATE_SUMMARY_READY' })).toBe('/records');
+    expect(pushTarget({ type: 'JOURNAL_UPDATED', deeplink: 'alcong://notebook/p1' })).toBe(
+      '/notebook?page=p1',
+    );
+    expect(pushTarget({ type: 'JOURNAL_UPDATED', deeplink: 'alcong://pet' })).toBe('/notebook');
+  });
+
   it('지워진 기능이나 모르는 종류의 푸시는 홈으로 보낸다', () => {
     expect(pushTarget({ type: 'DRAWING_RECEIVED' })).toBe('/');
     expect(pushTarget({ type: 'TOPIC_ARRIVED' })).toBe('/');

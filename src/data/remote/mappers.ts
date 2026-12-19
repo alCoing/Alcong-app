@@ -1,4 +1,5 @@
 /** 서버 응답 ↔ 앱 타입 변환. 순수 함수만 둡니다 (테스트 가능) */
+import { deeplinkToPath, NOTIF_TYPE_TO_KIND } from '@/features/push/mapping';
 import type {
   Couple,
   EnterCodeError,
@@ -143,13 +144,7 @@ export const toApiMood = (m: MoodId): ApiMood => m.toUpperCase() as ApiMood;
 
 // ---------- 알림 ----------
 
-const NOTIF_KIND: Record<string, NotifKind> = {
-  CHAT_MESSAGE: 'chat',
-  ANNIVERSARY: 'anniversary',
-  COUPLE_CONNECTED: 'couple',
-  COUPLE_DISCONNECTED: 'couple',
-  PARTNER_DELETED: 'couple',
-};
+const NOTIF_KIND = NOTIF_TYPE_TO_KIND;
 
 /** 앱이 아는 서버 알림 종류인지 (옛 주제·펫·그림 알림은 모름) */
 export const isKnownNotifType = (type: string): boolean => type in NOTIF_KIND;
@@ -158,7 +153,8 @@ export const isKnownNotifType = (type: string): boolean => type in NOTIF_KIND;
 export const toNotifKind = (type: string): NotifKind => NOTIF_KIND[type] ?? 'couple';
 
 /**
- * 서버 딥링크는 앱 경로와 달라서, 종류로 앱 화면을 정함 (`notificationHref`가 빈 경로를 종류별 화면으로 보냄).
+ * 서버 딥링크는 앱 경로와 달라서 `deeplinkToPath`로 바꾸고, 못 바꾸면 종류로 앱 화면을 정함
+ * (`notificationHref`가 빈 경로를 종류별 화면으로 보냄).
  * 모르는 종류는 홈으로 보냄.
  */
 export function toNotif(n: ApiNotification): Notif {
@@ -167,21 +163,28 @@ export function toNotif(n: ApiNotification): Notif {
     kind: toNotifKind(n.type),
     title: n.title,
     body: n.body,
-    link: isKnownNotifType(n.type) ? '' : '/',
+    link: isKnownNotifType(n.type) ? (deeplinkToPath(n.deeplink) ?? '') : '/',
     createdAt: ms(n.createdAt),
     read: n.read,
   };
 }
 
+/** 앱 종류 → 서버 설정 키. 서버가 모르는 키는 무시하고, 서버 응답에 없는 키는 켜진 것으로 본다 */
 const PREF_KEY: Record<NotifKind, keyof ApiNotificationPrefs> = {
   chat: 'chat',
   anniversary: 'anniversary',
   couple: 'coupleEvents',
+  dateStart: 'date',
+  dateSummary: 'dateSummary',
+  notebook: 'journal',
 };
 
 export function toSettings(prefs: ApiNotificationPrefs): NotificationSettings {
   const enabled = {} as Record<NotifKind, boolean>;
-  for (const kind of Object.keys(PREF_KEY) as NotifKind[]) enabled[kind] = prefs[PREF_KEY[kind]];
+  for (const kind of Object.keys(PREF_KEY) as NotifKind[])
+    enabled[kind] = prefs[PREF_KEY[kind]] ?? true;
+  // 서버가 요약 토글을 따로 두지 않으면 데이트 토글을 따른다
+  if (prefs.dateSummary === undefined) enabled.dateSummary = enabled.dateStart;
   return { enabled };
 }
 

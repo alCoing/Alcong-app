@@ -15,6 +15,7 @@ import { finalizeRecord, newPhoto } from './dateRules';
 import { placeholderPhoto } from './dateSeed';
 import { uid } from './id';
 import { mockRealtime } from './realtime';
+import { notifyDateSummary, notifyNotebook } from './dateNotifications';
 import { partnerLabel, pushNotif, startCouple } from './rules';
 
 const REPLIES = [
@@ -158,7 +159,21 @@ export async function partnerStartDate() {
     db.records.push({ session: s, tracks: [], stays: [], photos: [] });
     return s;
   });
-  if (session) mockRealtime.emit({ type: 'date.started', session });
+  if (!session) return;
+  mockRealtime.emit({ type: 'date.started', session });
+  notify(
+    await mutateDbNow((db) =>
+      coupled(db)
+        ? pushNotif(
+            db,
+            'dateStart',
+            partnerLabel(db),
+            '데이트를 시작했어요. 같이 기록해 봐요!',
+            '/',
+          )
+        : null,
+    ),
+  );
 }
 
 /** 상대가 진행 중인 데이트를 끝냄 */
@@ -174,6 +189,7 @@ export async function partnerEndDate() {
   mockRealtime.emit({ type: 'date.ended', session });
   mockRealtime.emit({ type: 'date.summary', dateId: session.id });
   mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+  notify(await notifyDateSummary(session.id));
 }
 
 /** 상대가 진행 중인 데이트에 사진을 더함 (색 블록) */
@@ -220,7 +236,10 @@ export async function partnerWriteNote(pageId?: string, text: string = pick(NOTE
     target.updatedAt = now();
     return target;
   });
-  if (page) mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+  if (page) {
+    mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+    notify(await notifyNotebook(page.id));
+  }
   return !!page;
 }
 
@@ -246,6 +265,9 @@ export async function partnerAddSticker(pageId?: string, stickerId = 'heart') {
     target.updatedAt = now();
     return target;
   });
-  if (page) mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+  if (page) {
+    mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+    notify(await notifyNotebook(page.id));
+  }
   return !!page;
 }

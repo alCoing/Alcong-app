@@ -75,7 +75,14 @@ export function emptyDb(): MockDb {
     moods: {},
     notifications: [],
     settings: {
-      enabled: { chat: true, anniversary: true, couple: true },
+      enabled: {
+        chat: true,
+        anniversary: true,
+        couple: true,
+        dateStart: true,
+        dateSummary: true,
+        notebook: true,
+      },
     },
     flags: {
       anniversaryNotified: [],

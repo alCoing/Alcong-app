@@ -7,6 +7,7 @@ import { finalizeRecord, MAX_ACCURACY_M, newPhoto, PHOTO_MARGIN_MS, toListItem }
 import { MockServerError } from './guards';
 import { uid } from './id';
 import { createDraftIfMissing, removePageOfDate } from './notebook.repository';
+import { notifyDateSummary } from './dateNotifications';
 import { mockRealtime } from './realtime';
 
 const findRecord = (db: DateDb, id: string) => {
@@ -63,6 +64,8 @@ export const mockDateRepository: DateRepository = {
       const { page } = await createDraftIfMissing(id);
       mockRealtime.emit({ type: 'date.summary', dateId: id });
       mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+      const notif = await notifyDateSummary(id);
+      if (notif) mockRealtime.emit({ type: 'notification.new', notification: notif });
     }
     return session;
   },

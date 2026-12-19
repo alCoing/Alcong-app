@@ -101,6 +101,25 @@ describe('알림', () => {
     expect(n('CHAT_MESSAGE').kind).toBe('chat');
     expect(n('ANNIVERSARY').kind).toBe('anniversary');
     expect(n('PARTNER_DELETED').kind).toBe('couple');
+    expect(n('DATE_STARTED').kind).toBe('dateStart');
+    expect(n('DATE_SUMMARY_READY').kind).toBe('dateSummary');
+    expect(n('JOURNAL_UPDATED').kind).toBe('notebook');
+  });
+
+  it('서버 딥링크를 앱 경로로 바꾼다', () => {
+    const withLink = (type: string, deeplink: string | null) =>
+      toNotif({
+        id: '1',
+        type,
+        title: 't',
+        body: 'b',
+        deeplink,
+        read: false,
+        createdAt: '2026-01-01T00:00:00Z',
+      });
+    expect(withLink('DATE_SUMMARY_READY', 'alcong://date/d1').link).toBe('/date/d1');
+    expect(withLink('DATE_SUMMARY_READY', null).link).toBe('');
+    expect(withLink('JOURNAL_UPDATED', 'alcong://notebook/p1').link).toBe('/notebook?page=p1');
   });
 
   it('지워진 기능의 알림 종류는 일반 알림으로 본다', () => {
@@ -114,7 +133,14 @@ describe('알림', () => {
 
   it('설정을 서로 바꿔 준다', () => {
     const s = toSettings({ chat: false, anniversary: true, coupleEvents: false });
-    expect(s.enabled).toEqual({ chat: false, anniversary: true, couple: false });
+    expect(s.enabled).toEqual({
+      chat: false,
+      anniversary: true,
+      couple: false,
+      dateStart: true,
+      dateSummary: true,
+      notebook: true,
+    });
     expect(toApiPrefs({ chat: true, couple: false })).toEqual({
       chat: true,
       coupleEvents: false,
