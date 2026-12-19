@@ -45,6 +45,8 @@ export const colors = {
   primaryPale: '#FFD9E5',
   /** 중간 핑크 (세그먼트 탭 선택, 상대 이름 칩) */
   primaryLight: '#FFC2D6',
+  /** 지도에서 상대가 기록한 이동 경로 (내 경로는 primary 핑크) */
+  routePartner: '#4F8FE0',
   /** 초록 (접속 중 표시, 초록 칩) */
   leaf: '#7DBB6E',
   /** 노랑 하이라이트 (선택된 펜 굵기) */
