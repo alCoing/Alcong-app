@@ -26,6 +26,7 @@ import { useUnreadNotificationCount } from '@/features/notification/hooks/useNot
 import { MascotGuide } from '@/features/mascot/components/MascotGuide';
 import { useMascotGuide } from '@/features/mascot/useMascotGuide';
 import { useMe, useUpdateCouplePhoto } from '@/features/settings/hooks/useProfile';
+import { DateHomeCard } from '@/features/date/components/DateHomeCard';
 import { useNow } from '@/hooks/useNow';
 import { dateKey, formatShortDate } from '@/lib/date';
 import { dPlus, upcomingAnniversaries } from '@/lib/dday';
@@ -113,6 +114,8 @@ export default function HomeScreen() {
         {loadFailed ? <LoadFailedNotice retrying={refreshing} onRetry={onRefresh} /> : null}
 
         {greeting.visible ? <MascotGuide {...greeting.props} /> : null}
+
+        <DateHomeCard hideGuide={greeting.visible} />
 
         <DdayCover myName={me?.name ?? '나'} partnerName={partnerName} days={days} />
 
