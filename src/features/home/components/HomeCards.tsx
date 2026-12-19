@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { Doodle } from '@/components/doodle/Doodle';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { PencilTexture } from '@/components/ui/PencilTexture';
@@ -15,17 +14,15 @@ import type { Anniversary } from '@/lib/dday';
 import { borderWidth, colors, radius, spacing } from '@/theme';
 import type { MoodId } from '@/types';
 
-/** D-day 커버 (Figma 130:103: "나 ♥ 상대" 칩, "우리가 만난 지", 일수, 🔥 스탬프) */
+/** D-day 커버 (Figma 130:103: "나 ♥ 상대" 칩, "우리가 만난 지", 일수) */
 export function DdayCover({
   myName,
   partnerName,
   days,
-  streak,
 }: {
   myName: string;
   partnerName: string;
   days: number | null;
-  streak: number;
 }) {
   return (
     <Card rounded="cardLarge" style={styles.cover}>
@@ -39,46 +36,11 @@ export function DdayCover({
             {partnerName}
           </AppText>
         </Chip>
-        {streak > 0 ? <Chip tone="pink">{`🔥 ${streak}일`}</Chip> : null}
       </View>
       <AppText color="inkTertiary" style={styles.coverLabel}>
         우리가 만난 지
       </AppText>
       <AppText variant="hero">{days ? `${days}일` : '-'}</AppText>
-    </Card>
-  );
-}
-
-/** 오늘의 주제 카드 (Figma 130:139) */
-export function TopicCard({
-  title,
-  status,
-  done,
-  onPress,
-}: {
-  title: string;
-  /** "3시간 43분 남음", "상대를 기다리는 중" */
-  status: string;
-  /** 내가 이미 그렸는지 */
-  done: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Card style={styles.topic}>
-      <View style={styles.flex}>
-        <AppText variant="callout" color="primary" numberOfLines={1}>
-          {`오늘의 주제 · ${status}`}
-        </AppText>
-        <AppText variant="display" numberOfLines={2}>
-          {title}
-        </AppText>
-      </View>
-      <Button
-        label={done ? '보러 가기 →' : '그리기 →'}
-        size="pill"
-        variant={done ? 'soft' : 'primary'}
-        onPress={onPress}
-      />
     </Card>
   );
 }
@@ -286,13 +248,6 @@ const styles = StyleSheet.create({
   },
   coverLabel: {
     marginTop: spacing.xs,
-  },
-  topic: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.lg,
   },
   mood: {
     flex: 1,

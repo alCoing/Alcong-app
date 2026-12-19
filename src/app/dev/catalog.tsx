@@ -21,23 +21,13 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SegmentTab } from '@/components/ui/SegmentTab';
 import { Sheet } from '@/components/ui/Sheet';
 import { SpeechBubble } from '@/components/ui/SpeechBubble';
-import { StatBar } from '@/components/ui/StatBar';
 import { StickyNote } from '@/components/ui/StickyNote';
 import { TextField } from '@/components/ui/TextField';
 import { TextLink } from '@/components/ui/TextLink';
 import { Toggle } from '@/components/ui/Toggle';
-import { WeekStrip } from '@/components/ui/WeekStrip';
 import { colors, spacing, typography, type TypographyToken } from '@/theme';
 
-const DOODLES: DoodleName[] = [
-  'waiting',
-  'thinking',
-  'oops',
-  'eggArrived',
-  'disconnect',
-  'logout',
-  'withdraw',
-];
+const DOODLES: DoodleName[] = ['waiting', 'thinking', 'oops', 'disconnect', 'logout', 'withdraw'];
 
 /**
  * 공통 컴포넌트 카탈로그 (개발 모드 전용).
@@ -132,7 +122,7 @@ export default function CatalogScreen() {
         </Section>
 
         <Section title="온보딩: ProgressSteps, PageHeading">
-          <ProgressSteps steps={['커플 연결', '커플 정보', '펫 받기']} current={1} />
+          <ProgressSteps steps={['커플 연결', '커플 정보']} current={1} />
           <PageHeading
             title={'민지님, 반가워요\n상대와 연결해 주세요'}
             subtitle="한 명이 코드를 만들고, 다른 한 명이 입력하면 연결돼요."
@@ -191,13 +181,13 @@ export default function CatalogScreen() {
             <SectionHeader title="알림" style={styles.sectionGap} />
             <ListGroup>
               <ListRow
-                title="그림 도착"
-                description="상대가 그림을 보내면"
+                title="채팅"
+                description="새 메시지가 오면"
                 right={<Toggle value={toggleOn} onChange={setToggleOn} />}
               />
               <ListRow
-                title="그리는 중"
-                description="상대가 캔버스에 들어오면 (10분에 한 번)"
+                title="기념일"
+                description="100일, 1주년 등 당일"
                 right={<Toggle value={toggleOff} onChange={setToggleOff} />}
               />
             </ListGroup>
@@ -229,38 +219,22 @@ export default function CatalogScreen() {
         <Section title="Card, SpeechBubble, StickyNote">
           <Card style={styles.cardSample}>
             <AppText variant="callout" color="primary">
-              오늘의 주제 · 3시간 43분 남음
+              다가오는 날 · 3일 남음
             </AppText>
-            <AppText variant="display">내 책상 위</AppText>
+            <AppText variant="display">100일</AppText>
           </Card>
-          <SpeechBubble text="오늘은 '내 책상 위' 그려줘!" />
+          <SpeechBubble text="오늘은 어디로 놀러 갈까?" />
           <View style={styles.row}>
-            <StickyNote title="밥 주기" counter="0/3" onPress={() => {}} />
-            <StickyNote title="쓰다듬기" counter="5/5" disabled />
+            <StickyNote title="메모 쓰기" counter="0/3" onPress={() => {}} />
+            <StickyNote title="사진 붙이기" counter="5/5" disabled />
           </View>
         </Section>
 
         <Section title="Polaroid">
           <View style={styles.row}>
-            <Polaroid caption="자기의 그림" date="26.11.20" />
-            <Polaroid caption="내 그림" date="26.11.18" size={140} />
+            <Polaroid caption="자기의 사진" date="26.11.20" />
+            <Polaroid caption="내 사진" date="26.11.18" size={140} />
           </View>
-        </Section>
-
-        <Section title="WeekStrip">
-          <Card style={styles.cardSample}>
-            <WeekStrip
-              days={[
-                { label: '수', state: 'missed' },
-                { label: '목', state: 'done' },
-                { label: '금', state: 'done' },
-                { label: '토', state: 'done' },
-                { label: '일', state: 'done' },
-                { label: '월', state: 'done' },
-                { label: '화', state: 'today' },
-              ]}
-            />
-          </Card>
         </Section>
 
         <Section title="MonthCalendar">
@@ -283,19 +257,11 @@ export default function CatalogScreen() {
           />
         </Section>
 
-        <Section title="StatBar">
-          <Card rounded="cardLarge" style={styles.cardSample}>
-            <StatBar label="배고픔" ratio={0.35} valueText="35%" color="hunger" />
-            <StatBar label="애정도" ratio={0.62} valueText="62%" color="primary" />
-            <StatBar label="경험치" ratio={0.6} valueText="60/100" color="leaf" />
-          </Card>
-        </Section>
-
         <Section title="Doodle">
           <View style={styles.row}>
             {DOODLES.map((name) => (
               <View key={name} style={styles.doodleItem}>
-                <Doodle name={name} width={name === 'eggArrived' ? 240 : 100} />
+                <Doodle name={name} width={100} />
                 <AppText variant="footnote" color="inkSecondary">
                   {name}
                 </AppText>
@@ -326,7 +292,7 @@ export default function CatalogScreen() {
         open={dialogOpen}
         doodle="disconnect"
         title="자기와 연결을 끊을까요?"
-        body="연결을 끊으면 펫, 그림, 채팅을 볼 수 없게 돼요."
+        body="연결을 끊으면 채팅과 기록을 볼 수 없게 돼요."
         confirmLabel="계속"
         onConfirm={() => setDialogOpen(false)}
         onCancel={() => setDialogOpen(false)}

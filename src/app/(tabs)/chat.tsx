@@ -25,13 +25,13 @@ import { useChatSender, useMarkMessagesRead, useMessages } from '@/features/chat
 import { buildChatRows, type ChatRow } from '@/features/chat/rows';
 import { useCouple } from '@/features/couple/hooks/useCouple';
 import { usePartnerName } from '@/features/couple/hooks/usePartnerName';
-import { formatTopicDate } from '@/features/topic/format';
+import { formatShortDate } from '@/lib/date';
 import { useKeyboardVisible } from '@/hooks/useKeyboardVisible';
 import { usePartnerPresence } from '@/hooks/useRealtimeSync';
 import { borderWidth, colors, spacing, tabBar } from '@/theme';
-import type { DateKey, Drawing } from '@/types';
+import type { DateKey } from '@/types';
 
-/** 채팅 (Figma 131:152, 첨부 141:90, 스티커 141:205, 그림 고르기 141:376) */
+/** 채팅 (Figma 131:152, 첨부 141:90, 스티커 141:205) */
 export default function ChatScreen() {
   const tabInset = useTabBarInset();
   const keyboardVisible = useKeyboardVisible();
@@ -113,11 +113,6 @@ export default function ChatScreen() {
 
   const sendSticker = (id: string) => {
     send({ kind: 'sticker', sticker: id });
-    closeAttach();
-  };
-
-  const sendDrawing = (d: Drawing) => {
-    send({ kind: 'drawing', drawingId: d.id, image: d.image });
     closeAttach();
   };
 
@@ -214,7 +209,6 @@ export default function ChatScreen() {
               onChangeMode={setAttach}
               onPickPhoto={() => void pickPhoto()}
               onSendSticker={sendSticker}
-              onSendDrawing={sendDrawing}
             />
           ) : null}
         </View>
@@ -229,7 +223,7 @@ function DateSeparator({ date }: { date: DateKey }) {
     <View style={styles.dateRow}>
       <View style={styles.dateChip}>
         <PencilTexture />
-        <AppText variant="callout">{formatTopicDate(date)}</AppText>
+        <AppText variant="callout">{formatShortDate(date)}</AppText>
       </View>
     </View>
   );

@@ -26,7 +26,7 @@ async function renderStep() {
 }
 
 describe('useAppStep — 단계별 화면 분기', () => {
-  it('로그인 → 연결 → 정보 → 알 → 이름 → 홈 순서로 넘어간다', async () => {
+  it('로그인 → 연결 → 정보 → 홈 순서로 넘어간다', async () => {
     const { result, next } = await renderStep();
     await waitFor(() => expect(result.current).toBe('login'));
 
@@ -37,12 +37,6 @@ describe('useAppStep — 단계별 화면 분기', () => {
     await waitFor(() => expect(result.current).toBe('coupleInfo'));
 
     await next(() => repositories.couple.updateInfo({ startedAt: '2026-09-01' }));
-    await waitFor(() => expect(result.current).toBe('petEgg'));
-
-    await next(() => repositories.pet.hatch());
-    await waitFor(() => expect(result.current).toBe('petName'));
-
-    await next(() => repositories.pet.name('콩떡'));
     await waitFor(() => expect(result.current).toBe('app'));
   });
 

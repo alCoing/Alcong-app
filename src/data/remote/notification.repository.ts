@@ -1,17 +1,14 @@
 import type { NotificationRepository } from '@/data/repositories';
 
-import type { ApiNotificationPage, ApiNotificationPrefs, ApiUser } from './apiTypes';
+import type { ApiNotificationPage, ApiNotificationPrefs } from './apiTypes';
 import { api } from './http';
 import { toApiPrefs, toNotif, toSettings } from './mappers';
 
 const LIST_LIMIT = 100;
 
 async function getSettings() {
-  const [prefs, me] = await Promise.all([
-    api.get<ApiNotificationPrefs>('/me/notification-prefs'),
-    api.get<ApiUser>('/me'),
-  ]);
-  return toSettings(prefs, me.topicAlarmTime);
+  const prefs = await api.get<ApiNotificationPrefs>('/me/notification-prefs');
+  return toSettings(prefs);
 }
 
 export const remoteNotificationRepository: NotificationRepository = {
@@ -29,7 +26,6 @@ export const remoteNotificationRepository: NotificationRepository = {
   async updateSettings(patch) {
     const prefs = patch.enabled ? toApiPrefs(patch.enabled) : {};
     if (Object.keys(prefs).length > 0) await api.patch('/me/notification-prefs', prefs);
-    if (patch.topicTime !== undefined) await api.patch('/me', { topicAlarmTime: patch.topicTime });
     return getSettings();
   },
 };

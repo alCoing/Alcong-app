@@ -22,9 +22,6 @@ export const ERASER_SCALE = 2.5;
 /** 모눈 간격 (Figma 20px) */
 export const GRID_SIZE = 20;
 
-/** 그리는 중인 선을 묶어 보내는 간격 (명세서 30~50ms) */
-export const CHUNK_MS = 40;
-
 /** 너무 가까운 점은 버림 (캔버스 너비 대비) */
 export const MIN_POINT_GAP = 0.002;
 

@@ -1,4 +1,4 @@
-import type { Stroke } from '@/types';
+import type { Stroke } from '../types';
 
 import { appendStroke, clamp01, lastStrokeOf, strokePixelWidth, traceStroke } from '../geometry';
 
@@ -12,9 +12,8 @@ function recorder() {
   };
 }
 
-const stroke = (id: string, author: Stroke['author']): Stroke => ({
+const stroke = (id: string): Stroke => ({
   id,
-  author,
   color: '#000',
   width: 0.01,
   erase: false,
@@ -55,15 +54,14 @@ describe('선 목록', () => {
   });
 
   it('같은 선을 두 번 붙이지 않는다', () => {
-    const a = stroke('a', 'me');
+    const a = stroke('a');
     expect(appendStroke([a], a)).toHaveLength(1);
-    expect(appendStroke([a], stroke('b', 'partner'))).toHaveLength(2);
+    expect(appendStroke([a], stroke('b'))).toHaveLength(2);
   });
 
-  it('실행 취소 대상은 내 마지막 선이다', () => {
-    const list = [stroke('a', 'me'), stroke('b', 'me'), stroke('c', 'partner')];
-    expect(lastStrokeOf(list, 'me')?.id).toBe('b');
-    expect(lastStrokeOf([stroke('c', 'partner')], 'me')).toBeUndefined();
+  it('실행 취소 대상은 마지막 선이다', () => {
+    expect(lastStrokeOf([stroke('a'), stroke('b')])?.id).toBe('b');
+    expect(lastStrokeOf([])).toBeUndefined();
   });
 
   it('좌표를 0~1로 자른다', () => {

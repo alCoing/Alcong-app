@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/AppText';
 type Props = {
   title: string;
   subtitle?: string;
-  /** 부제 크기: 연결 화면 15(callout), 정보·펫 화면 17(body) — Figma 기준 */
+  /** 부제 크기: 연결 화면 15(callout), 정보 화면 17(body) — Figma 기준 */
   subtitleSize?: 'callout' | 'body';
   style?: StyleProp<ViewStyle>;
 };

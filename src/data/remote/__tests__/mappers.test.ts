@@ -1,53 +1,6 @@
-import type { ApiCouple, ApiMessage, ApiPet, ApiTodayTopic } from '../apiTypes';
+import type { ApiCouple, ApiMessage } from '../apiTypes';
 import { ApiError } from '../errors';
-import {
-  ERASE_COLOR,
-  fromApiPoints,
-  toApiPoints,
-  toApiPrefs,
-  toCareError,
-  toCouple,
-  toDayStatus,
-  toEnterCodeError,
-  toMessage,
-  toNotif,
-  toPet,
-  toSettings,
-  toStroke,
-  toTopic,
-} from '../mappers';
-
-const pet = (over: Partial<ApiPet> = {}): ApiPet => ({
-  species: 'DALKONG',
-  stage: 'BABY',
-  name: '콩떡',
-  level: 3,
-  exp: 60,
-  expPerLevel: 100,
-  hunger: 35,
-  affection: 62,
-  hatchedAt: '2026-12-01T00:00:00Z',
-  today: { feeds: 1, feedLimit: 3, pets: 5, petLimit: 5, xpEarned: 12, xpCap: 150 },
-  ...over,
-});
-
-describe('toPet', () => {
-  it('종·단계를 앱 값으로, 남은 돌보기 횟수를 계산한다', () => {
-    const p = toPet(pet());
-    expect(p).toMatchObject({
-      species: 'dalcong',
-      stage: 'baby',
-      hatched: true,
-      exp: 60,
-      expToNext: 100,
-      careLeft: { feed: 2, pat: 0 },
-    });
-  });
-
-  it('알이면 부화 안 한 것으로 본다', () => {
-    expect(toPet(pet({ stage: 'EGG', species: null, name: null })).hatched).toBe(false);
-  });
-});
+import { toApiPrefs, toCouple, toEnterCodeError, toMessage, toNotif, toSettings } from '../mappers';
 
 describe('toCouple', () => {
   const api: ApiCouple = {
@@ -56,7 +9,6 @@ describe('toCouple', () => {
     nicknameForPartner: '자기',
     startedAt: null,
     photoUrl: null,
-    streak: 2,
     timezone: 'Asia/Seoul',
     createdAt: '2026-12-01T00:00:00Z',
   };
@@ -81,81 +33,6 @@ describe('오류 변환', () => {
     expect(toEnterCodeError(e('CODE_OWN'))).toBe('self');
     expect(toEnterCodeError(e('INVITE_LOCKED'))).toBe('locked');
     expect(toEnterCodeError(e('ALREADY_COUPLED'))).toBeNull();
-  });
-
-  it('돌보기 오류', () => {
-    expect(toCareError(new ApiError(429, 'DAILY_LIMIT_REACHED', ''))).toBe('limit');
-    expect(toCareError(new ApiError(400, 'PET_NOT_HATCHED', ''))).toBe('notHatched');
-    expect(toCareError(new ApiError(500, 'INTERNAL_ERROR', ''))).toBeNull();
-  });
-});
-
-describe('선 좌표', () => {
-  it('평평한 좌표 ↔ [x, y, t]', () => {
-    const api = toApiPoints([0.1, 0.2, 0.3, 0.4], 100);
-    expect(api).toEqual([
-      [0.1, 0.2, 100],
-      [0.3, 0.4, 116],
-    ]);
-    expect(fromApiPoints(api)).toEqual([0.1, 0.2, 0.3, 0.4]);
-  });
-
-  it('지우개 선은 색 자리에 표시한다', () => {
-    const s = toStroke(
-      { id: 's', authorId: 'u1', color: ERASE_COLOR, width: 0.02, points: [[0, 0, 0]] },
-      'u1',
-    );
-    expect(s).toMatchObject({ erase: true, author: 'me', points: [0, 0] });
-  });
-});
-
-describe('toTopic', () => {
-  const base: ApiTodayTopic = {
-    localDate: '2026-12-12',
-    title: '비 오는 날',
-    deadlineAt: '2026-12-12T15:00:00Z',
-    status: 'MINE_ONLY',
-    myEntry: {
-      submittedAt: '2026-12-12T01:00:00Z',
-      drawing: {
-        id: 'd',
-        kind: 'TOPIC',
-        authorId: 'u1',
-        imageUrl: 'https://img/me.png',
-        width: null,
-        height: null,
-        createdAt: '2026-12-12T01:00:00Z',
-      },
-    },
-    partner: { submitted: true, submittedAt: '2026-12-12T02:00:00Z' },
-    partnerDrawing: null,
-  };
-
-  it('상대 그림은 공개 전에는 null이다', () => {
-    const t = toTopic(base);
-    expect(t.mine?.image).toBe('https://img/me.png');
-    expect(t.partner).not.toBeNull();
-    expect(t.partner?.image).toBeNull();
-    expect(t.revealed).toBe(false);
-  });
-
-  it('둘 다 제출하면 공개', () => {
-    expect(toTopic({ ...base, status: 'BOTH' }).revealed).toBe(true);
-  });
-
-  it('상대가 안 냈으면 partner는 null', () => {
-    expect(
-      toTopic({ ...base, partner: { submitted: false, submittedAt: null } }).partner,
-    ).toBeNull();
-  });
-});
-
-describe('toDayStatus', () => {
-  it('한 명만 그린 날은 누가 그렸는지로 나눈다', () => {
-    expect(toDayStatus('ONE', true)).toBe('mine');
-    expect(toDayStatus('ONE', false)).toBe('partner');
-    expect(toDayStatus('BOTH', null)).toBe('both');
-    expect(toDayStatus('NONE', null)).toBe('none');
   });
 });
 
@@ -189,6 +66,19 @@ describe('toMessage', () => {
     expect(msg.text).toBeUndefined();
   });
 
+  it('옛 그림 메시지는 그림 이미지로 보여 준다', () => {
+    const msg = toMessage(
+      m({ type: 'DRAWING', text: null, drawing: { id: 'd', imageUrl: 'https://d' } }),
+      'u1',
+      null,
+    );
+    expect(msg).toMatchObject({ kind: 'image', image: 'https://d' });
+  });
+
+  it('모르는 메시지 종류는 글로 본다', () => {
+    expect(toMessage(m({ type: 'VIDEO' as never }), 'u1', null).kind).toBe('text');
+  });
+
   it('사진 메시지는 image에 사진 주소', () => {
     const msg = toMessage(m({ type: 'PHOTO', text: null, photoUrl: 'https://p' }), 'u1', null);
     expect(msg).toMatchObject({ kind: 'image', image: 'https://p' });
@@ -196,38 +86,37 @@ describe('toMessage', () => {
 });
 
 describe('알림', () => {
+  const n = (type: string) =>
+    toNotif({
+      id: '1',
+      type,
+      title: '',
+      body: '',
+      deeplink: null,
+      read: false,
+      createdAt: '2026-12-12T00:00:00Z',
+    });
+
   it('종류를 앱 알림 종류로 묶는다', () => {
-    const n = (type: string) =>
-      toNotif({
-        id: '1',
-        type,
-        title: '',
-        body: '',
-        deeplink: null,
-        read: false,
-        createdAt: '2026-12-12T00:00:00Z',
-      });
-    expect(n('TOPIC_REVEALED').kind).toBe('topic');
-    expect(n('PARTNER_DRAWING').kind).toBe('drawingNow');
+    expect(n('CHAT_MESSAGE').kind).toBe('chat');
+    expect(n('ANNIVERSARY').kind).toBe('anniversary');
     expect(n('PARTNER_DELETED').kind).toBe('couple');
-    expect(n('LOCKSCREEN_RECEIVED').kind).toBe('drawing');
+  });
+
+  it('지워진 기능의 알림 종류는 일반 알림으로 본다', () => {
+    expect(n('TOPIC_REVEALED').kind).toBe('couple');
+    expect(n('PARTNER_DRAWING').kind).toBe('couple');
+    expect(n('PET_HUNGRY').kind).toBe('couple');
+    expect(n('SOMETHING_NEW').kind).toBe('couple');
+    expect(n('PET_HUNGRY').link).toBe('/');
+    expect(n('CHAT_MESSAGE').link).toBe('');
   });
 
   it('설정을 서로 바꿔 준다', () => {
-    const prefs = {
-      drawing: true,
-      chat: false,
-      topic: true,
-      partnerDrawing: false,
-      pet: true,
-      anniversary: true,
-      coupleEvents: false,
-    };
-    const s = toSettings(prefs, '09:00');
-    expect(s.enabled).toMatchObject({ drawingNow: false, couple: false, chat: false });
-    expect(s.topicTime).toBe('09:00');
-    expect(toApiPrefs({ drawingNow: true, couple: false })).toEqual({
-      partnerDrawing: true,
+    const s = toSettings({ chat: false, anniversary: true, coupleEvents: false });
+    expect(s.enabled).toEqual({ chat: false, anniversary: true, couple: false });
+    expect(toApiPrefs({ chat: true, couple: false })).toEqual({
+      chat: true,
       coupleEvents: false,
     });
   });

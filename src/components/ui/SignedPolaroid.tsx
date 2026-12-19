@@ -7,7 +7,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { borderWidth, colors, radius } from '@/theme';
 
 type Props = {
-  /** 카드 폭 (Figma 그림 기록 172, 주제 기록 129) */
+  /** 카드 폭 (Figma 172, 129) */
   width: number;
   image: string | null;
   /** 아바타 글자에 쓸 이름 */

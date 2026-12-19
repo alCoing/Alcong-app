@@ -91,21 +91,23 @@ const MERIDIEMS = ['오전', '오후'];
 const HOURS = Array.from({ length: 12 }, (_, i) => String(i === 0 ? 12 : i).padStart(2, '0'));
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
 
-/** 오늘의 주제 알림 시간 (Figma 없음 → 사귄 날짜 휠과 같은 모양). 5분 단위 */
+/** 알림 시간 고르기 (Figma 없음 → 사귄 날짜 휠과 같은 모양). 5분 단위. 지금 쓰는 화면은 없고 알림 시간 설정이 생길 때 씁니다 */
 export function TimePickerSheet({
   open,
   onClose,
+  title,
   value,
   onSave,
 }: {
   open: boolean;
   onClose: () => void;
+  title: string;
   /** `HH:MM` */
   value: string;
   onSave: (value: string) => void;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="오늘의 주제 알림 시간">
+    <Sheet open={open} onClose={onClose} title={title}>
       <TimePickerBody
         value={value}
         onSave={(v) => {

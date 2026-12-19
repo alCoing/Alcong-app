@@ -6,10 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SvgProps } from 'react-native-svg';
 
 import ChatIcon from '@/assets/icons/tab-chat.svg';
-import DrawingIcon from '@/assets/icons/tab-drawing.svg';
 import HomeIcon from '@/assets/icons/tab-home.svg';
-import PetIcon from '@/assets/icons/tab-pet.svg';
-import TopicIcon from '@/assets/icons/tab-topic.svg';
 import { AppText } from '@/components/ui/AppText';
 import { borderWidth, colors, radius, tabBar } from '@/theme';
 
@@ -18,10 +15,7 @@ const activeBlob = require('@/assets/images/textures/tab-active-blob.png');
 /** 탭 라우트 이름 → 라벨, 아이콘 (Figma TabBar 130:162) */
 const TABS: Record<string, { label: string; Icon: FC<SvgProps> }> = {
   index: { label: '홈', Icon: HomeIcon },
-  topic: { label: '오늘의 주제', Icon: TopicIcon },
-  drawing: { label: '그림', Icon: DrawingIcon },
   chat: { label: '채팅', Icon: ChatIcon },
-  pet: { label: '펫', Icon: PetIcon },
 };
 
 /** 탭바가 화면 아래를 덮는 높이. 탭 화면의 스크롤 영역 아래 여백에 씁니다. */

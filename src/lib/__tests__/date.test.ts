@@ -1,4 +1,12 @@
-import { addDays, dateKey, daysBetween, formatDate, nextMidnight } from '@/lib/date';
+import {
+  addDays,
+  dateKey,
+  daysBetween,
+  formatDate,
+  formatShortDate,
+  nextMidnight,
+  weekdayOf,
+} from '@/lib/date';
 import { josa } from '@/lib/text';
 
 describe('날짜 계산', () => {
@@ -27,5 +35,12 @@ describe('josa — 받침에 맞는 조사', () => {
     expect(josa('준호', '이', '가')).toBe('준호가');
     expect(josa('콩떡', '이', '가')).toBe('콩떡이');
     expect(josa('Tom', '이', '가')).toBe('Tom가');
+  });
+});
+
+describe('formatShortDate', () => {
+  it('날짜와 요일을 짧게 보여 준다', () => {
+    expect(formatShortDate('2026-11-24')).toBe('26.11.24 화');
+    expect(weekdayOf('2026-12-06')).toBe('일');
   });
 });

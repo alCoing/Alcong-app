@@ -17,7 +17,7 @@ type Props = {
 };
 
 /**
- * 폴라로이드 사진 카드 (Figma: Partner Drawing Polaroid 130:156).
+ * 폴라로이드 사진 카드 (Figma: Polaroid 130:156).
  * 비율: 바깥 170 → 안쪽 그림 영역 146×110, 여백 11.
  */
 export function Polaroid({ image, caption, date, size = 170, onPress, style }: Props) {

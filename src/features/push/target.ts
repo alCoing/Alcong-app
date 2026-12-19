@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 
-import { toNotifKind } from '@/data/remote/mappers';
+import { isKnownNotifType, toNotifKind } from '@/data/remote/mappers';
 import { notificationHref } from '@/features/notification/links';
 
 /**
@@ -12,5 +12,7 @@ export function pushTarget(data: unknown): Href | null {
   if (!data || typeof data !== 'object') return null;
   const { type } = data as { type?: unknown };
   if (typeof type !== 'string' || !type) return null;
+  // 지워진 기능(주제·펫·그림)의 푸시처럼 앱이 모르는 종류는 홈으로
+  if (!isKnownNotifType(type)) return notificationHref({ kind: 'anniversary', link: '/' });
   return notificationHref({ kind: toNotifKind(type), link: '' });
 }

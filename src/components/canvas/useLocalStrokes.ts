@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
 
-import type { Stroke } from '@/types';
+import type { Stroke } from './types';
 
 import { appendStroke, lastStrokeOf } from './geometry';
 
-/** 혼자 그리는 캔버스의 선 (오늘의 주제). 저장하지 않고 제출할 때 이미지로 만듭니다 */
+/** 혼자 그리는 캔버스의 선. 저장하지 않고 필요할 때 `renderStrokesToPng`로 이미지로 만듭니다 */
 export function useLocalStrokes() {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
 
@@ -13,7 +13,7 @@ export function useLocalStrokes() {
   const undo = useCallback(
     () =>
       setStrokes((list) => {
-        const last = lastStrokeOf(list, 'me');
+        const last = lastStrokeOf(list);
         return last ? list.filter((s) => s.id !== last.id) : list;
       }),
     [],

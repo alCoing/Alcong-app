@@ -43,7 +43,6 @@ export function useChatSender() {
       });
       setPending((list) => list.filter((x) => x.tempId !== p.tempId));
       void qc.invalidateQueries({ queryKey: queryKeys.messages });
-      void qc.invalidateQueries({ queryKey: queryKeys.pet });
     } catch {
       setPending((list) =>
         list.map((x) => (x.tempId === p.tempId ? { ...x, status: 'failed' } : x)),

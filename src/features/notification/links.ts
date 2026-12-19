@@ -2,26 +2,12 @@ import type { Href } from 'expo-router';
 
 import type { Notif, NotifKind } from '@/types';
 
-/** 알림이 열 수 있는 화면. 서버(푸시)가 보낸 경로도 이 안에서만 엽니다 */
-const ALLOWED: readonly string[] = [
-  '/',
-  '/topic',
-  '/topic/history',
-  '/drawing',
-  '/drawing/history',
-  '/chat',
-  '/pet',
-  '/notifications',
-  '/settings',
-];
+/** 알림이 열 수 있는 화면. 서버(푸시)가 보낸 경로도 이 안에서만 엽니다. 없어진 화면 경로(주제, 그림, 펫)가 와도 여기 없어서 종류별 기본 화면으로 갑니다 */
+const ALLOWED: readonly string[] = ['/', '/chat', '/notifications', '/settings'];
 
 /** 경로가 없거나 모르는 경로일 때 종류별 기본 화면 */
 const FALLBACK: Record<NotifKind, string> = {
-  drawing: '/drawing/history',
   chat: '/chat',
-  topic: '/topic',
-  drawingNow: '/drawing',
-  pet: '/pet',
   anniversary: '/',
   couple: '/settings',
 };

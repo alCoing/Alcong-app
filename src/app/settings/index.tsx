@@ -22,14 +22,13 @@ import {
   useNotificationSettings,
   useUpdateNotificationSettings,
 } from '@/features/notification/hooks/useNotifications';
-import { TextEditSheet, TimePickerSheet } from '@/features/settings/components/SettingSheets';
+import { TextEditSheet } from '@/features/settings/components/SettingSheets';
 import {
   useMe,
   useUpdateCouplePhoto,
   useUpdateName,
   useUpdatePhoto,
 } from '@/features/settings/hooks/useProfile';
-import { formatAlarmTime } from '@/features/settings/time';
 import { formatDate } from '@/lib/date';
 import { josa } from '@/lib/text';
 import { colors, spacing } from '@/theme';
@@ -43,20 +42,12 @@ const PROVIDER_LABEL: Record<Provider, string> = {
 
 /** 알림 토글 (Figma 143:122 순서와 문구) */
 const NOTIF_ROWS: readonly { kind: NotifKind; title: string; description: string }[] = [
-  { kind: 'drawing', title: '그림 도착', description: '상대가 그림을 보내면' },
   { kind: 'chat', title: '채팅', description: '새 메시지가 오면' },
-  { kind: 'topic', title: '오늘의 주제', description: '주제 도착, 상대 제출, 마감 2시간 전, 공개' },
-  {
-    kind: 'drawingNow',
-    title: '그리는 중',
-    description: '상대가 캔버스에 들어오면 (10분에 한 번)',
-  },
-  { kind: 'pet', title: '펫', description: '펫이 배고프면' },
   { kind: 'anniversary', title: '기념일', description: '100일, 1주년 등 당일' },
   { kind: 'couple', title: '커플 연결', description: '연결 해제 등' },
 ];
 
-type Sheet = 'name' | 'nickname' | 'startedAt' | 'topicTime' | null;
+type Sheet = 'name' | 'nickname' | 'startedAt' | null;
 type Dialog = 'disconnect' | 'logout' | 'withdraw' | null;
 
 /** 이미지 하나 고르기. 취소하면 null */
@@ -235,11 +226,6 @@ export default function SettingsScreen() {
               }
             />
           ))}
-          <ListRow
-            title="오늘의 주제 알림 시간"
-            value={formatAlarmTime(settings.topicTime)}
-            onPress={() => setSheet('topicTime')}
-          />
         </ListGroup>
 
         <SectionHeader title="보안" style={styles.section} />
@@ -305,20 +291,12 @@ export default function SettingsScreen() {
           updateCouple.mutate({ startedAt: date }, { onError: onFail('날짜를 바꾸지 못했어요') })
         }
       />
-      <TimePickerSheet
-        open={sheet === 'topicTime'}
-        onClose={() => setSheet(null)}
-        value={settings.topicTime}
-        onSave={(topicTime) =>
-          updateSettings.mutate({ topicTime }, { onError: onFail('시간을 바꾸지 못했어요') })
-        }
-      />
 
       <ConfirmDialog
         open={dialog === 'disconnect'}
         doodle="disconnect"
         title={`${josa(partnerName, '과', '와')} 연결을 끊을까요?`}
-        body="연결을 끊으면 펫, 그림, 채팅을 볼 수 없게 돼요."
+        body="연결을 끊으면 채팅과 기록을 볼 수 없게 돼요."
         confirmLabel="계속"
         loading={disconnect.isPending}
         onCancel={() => setDialog(null)}

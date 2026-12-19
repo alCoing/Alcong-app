@@ -121,17 +121,12 @@ function MessageBody({ message, mine }: { message: Message; mine: boolean }) {
       );
     }
     case 'image':
-    case 'drawing':
       return message.image ? (
-        <View style={[styles.media, message.kind === 'drawing' ? styles.drawing : null]}>
-          <Image
-            source={message.image}
-            style={StyleSheet.absoluteFill}
-            contentFit={message.kind === 'drawing' ? 'contain' : 'cover'}
-          />
+        <View style={styles.media}>
+          <Image source={message.image} style={StyleSheet.absoluteFill} contentFit="cover" />
         </View>
       ) : (
-        <Bubble mine={mine} text={message.kind === 'drawing' ? '(그림)' : '(사진)'} />
+        <Bubble mine={mine} text="(사진)" />
       );
     default:
       return <Bubble mine={mine} text={message.text ?? ''} />;
@@ -153,9 +148,7 @@ function describe(m: Message, who: string): string {
       ? `${findSticker(m.sticker)?.label ?? ''} 스티커`
       : m.kind === 'image'
         ? '사진'
-        : m.kind === 'drawing'
-          ? '그림'
-          : (m.text ?? '');
+        : (m.text ?? '');
   return `${who}: ${what}, ${formatTime(m.createdAt)}`;
 }
 
@@ -204,9 +197,6 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.hairline,
     borderColor: colors.line,
     backgroundColor: colors.photo,
-  },
-  drawing: {
-    backgroundColor: colors.surface,
   },
   sending: {
     opacity: 0.6,

@@ -1,11 +1,9 @@
 import type { FC } from 'react';
 import type { SvgProps } from 'react-native-svg';
 
-import AttachDrawing from '@/assets/images/doodles/attach-drawing.svg';
 import AttachPhoto from '@/assets/images/doodles/attach-photo.svg';
 import AttachSticker from '@/assets/images/doodles/attach-sticker.svg';
 import Disconnect from '@/assets/images/doodles/disconnect.svg';
-import EggArrived from '@/assets/images/doodles/egg-arrived.svg';
 import Logout from '@/assets/images/doodles/logout.svg';
 import OurPhoto from '@/assets/images/doodles/our-photo.svg';
 import Oops from '@/assets/images/doodles/oops.svg';
@@ -21,8 +19,6 @@ const DOODLES = {
   thinking: { Svg: Thinking, width: 160, height: 170 },
   /** 아이쿠 — 만료 코드 (136:116) */
   oops: { Svg: Oops, width: 160, height: 170 },
-  /** 둘에게 알이 도착 (136:194) */
-  eggArrived: { Svg: EggArrived, width: 362, height: 270 },
   /** 연결 해제 확인 (143:626) */
   disconnect: { Svg: Disconnect, width: 140, height: 110 },
   /** 로그아웃 확인 (143:779) */
@@ -31,8 +27,6 @@ const DOODLES = {
   withdraw: { Svg: Withdraw, width: 140, height: 110 },
   /** 채팅 첨부: 사진 (141:187) */
   attachPhoto: { Svg: AttachPhoto, width: 60, height: 56 },
-  /** 채팅 첨부: 그림 (141:192) */
-  attachDrawing: { Svg: AttachDrawing, width: 60, height: 56 },
   /** 채팅 첨부: 스티커 (141:199) */
   attachSticker: { Svg: AttachSticker, width: 60, height: 56 },
   /** 홈 우리 사진 자리 (130:70 아래) */

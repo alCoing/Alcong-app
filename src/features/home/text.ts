@@ -7,8 +7,6 @@ export function lastMessageText(m: Pick<Message, 'author' | 'kind' | 'text' | 's
   switch (m.kind) {
     case 'image':
       return `${prefix}사진을 보냈어요`;
-    case 'drawing':
-      return `${prefix}그림을 보냈어요`;
     case 'sticker': {
       const s = findSticker(m.sticker);
       return `${prefix}${s ? `'${s.label}' 스티커` : '스티커'}를 보냈어요`;

@@ -14,7 +14,7 @@ describe('목업 채팅', () => {
   it('최신순으로 30개씩 나눠 준다', async () => {
     const first = await repo.chat.list({});
     expect(first.items).toHaveLength(30);
-    expect(first.items[0].text).toBe('오늘 주제 재밌다 ㅋㅋ');
+    expect(first.items[0].text).toBe('오늘 뭐 하고 놀까?');
     expect(first.nextCursor).toBe('30');
     const second = await repo.chat.list({ cursor: first.nextCursor });
     expect(second.items[0].createdAt).toBeLessThanOrEqual(first.items[29].createdAt);
@@ -53,11 +53,5 @@ describe('목업 채팅', () => {
 
     expect((await repo.chat.react(latest.id, '❤️')).reactions).toEqual({ me: '❤️' });
     expect((await repo.chat.react(latest.id, null)).reactions).toEqual({});
-  });
-
-  it('채팅 경험치는 하루 5번까지만', async () => {
-    mockDevtools.partner.setOnline(false);
-    for (let i = 0; i < 7; i++) await repo.chat.send({ kind: 'text', text: `${i}` });
-    expect(await repo.pet.getExpToday()).toEqual({ gained: 10, cap: 150 });
   });
 });
