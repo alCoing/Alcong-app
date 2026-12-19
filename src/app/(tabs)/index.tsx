@@ -23,6 +23,8 @@ import { lastMessageText } from '@/features/home/text';
 import { MoodSheet } from '@/features/mood/components/MoodSheet';
 import { useSetMood, useTodayMood } from '@/features/mood/hooks/useMood';
 import { useUnreadNotificationCount } from '@/features/notification/hooks/useNotifications';
+import { MascotGuide } from '@/features/mascot/components/MascotGuide';
+import { useMascotGuide } from '@/features/mascot/useMascotGuide';
 import { useMe, useUpdateCouplePhoto } from '@/features/settings/hooks/useProfile';
 import { useNow } from '@/hooks/useNow';
 import { dateKey, formatShortDate } from '@/lib/date';
@@ -59,6 +61,13 @@ export default function HomeScreen() {
   // 한 번도 불러오지 못한 내용이 있으면 위에 안내 (다시 불러오다 실패한 건 이전 값을 그대로 보여 줌)
   const loadFailed =
     (meFailed && !me) || (moodFailed && mood === undefined) || (messagesFailed && !messages);
+
+  // 하루에 한 번 마스코트 인사. 이름과 D+N을 불러온 뒤에 정한다
+  const greeting = useMascotGuide(
+    'home.greeting',
+    { name: me?.name, partner: partnerName, days: days ?? undefined },
+    !!me && days !== null,
+  );
 
   const allMessages = messages?.pages.flatMap((p) => p.items) ?? [];
   const lastMessage = allMessages[0] ?? null;
@@ -102,6 +111,8 @@ export default function HomeScreen() {
         <HomeHeader dateLabel={formatShortDate(todayKey)} unreadCount={unreadNotifs} />
 
         {loadFailed ? <LoadFailedNotice retrying={refreshing} onRetry={onRefresh} /> : null}
+
+        {greeting.visible ? <MascotGuide {...greeting.props} /> : null}
 
         <DdayCover myName={me?.name ?? '나'} partnerName={partnerName} days={days} />
 
