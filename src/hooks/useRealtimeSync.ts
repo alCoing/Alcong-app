@@ -18,6 +18,7 @@ const INVALIDATE: Partial<Record<RealtimeEventType, readonly (readonly string[])
   'date.ended': [queryKeys.dates],
   'date.summary': [queryKeys.dates],
   'date.photoAdded': [queryKeys.dates],
+  'notebook.updated': [queryKeys.notebook],
   // 빈 키는 모든 쿼리와 맞음
   resync: [[]],
 };

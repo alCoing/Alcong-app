@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DateMap } from '@/components/map/DateMap';
@@ -9,6 +9,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StatBox } from '@/features/date/components/StatBox';
+import { useEnsureNotebookDraft } from '@/features/notebook/hooks/useNotebook';
 import { useDateDetail } from '@/features/date/hooks/useDates';
 import { countPhotos, usePhotoScan } from '@/features/date/photos/usePhotoScan';
 import { MascotGuide } from '@/features/mascot/components/MascotGuide';
@@ -26,6 +27,15 @@ export default function DateSummaryScreen() {
   const scan = usePhotoScan(detail?.session ?? null);
   const foundPhotos = countPhotos(scan.count, detail?.photos ?? []);
   const guide = useMascotGuide('date.ended', {}, !!detail);
+  const ensureDraft = useEnsureNotebookDraft();
+
+  /** 수첩 초안이 없으면 만들고 그 페이지를 수첩 탭에서 연다 */
+  const openNotebook = (dateId: string) =>
+    ensureDraft.mutate(dateId, {
+      onSuccess: (page) =>
+        router.replace({ pathname: '/notebook', params: { page: page.id, t: String(Date.now()) } }),
+      onError: () => Alert.alert('수첩을 열지 못했어요', '잠시 뒤에 다시 해 주세요.'),
+    });
 
   const path = useMemo(
     () => (summary?.simplifiedPath ?? []).map((p) => ({ latitude: p.lat, longitude: p.lng })),
@@ -100,6 +110,14 @@ export default function DateSummaryScreen() {
             onPress={() =>
               router.push({ pathname: '/date/photos/[id]', params: { id: detail.session.id } })
             }
+          />
+        ) : null}
+        {detail ? (
+          <Button
+            label="수첩에 남기기"
+            variant="soft"
+            loading={ensureDraft.isPending}
+            onPress={() => openNotebook(detail.session.id)}
           />
         ) : null}
         {detail ? (

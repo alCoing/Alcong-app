@@ -6,6 +6,7 @@ import { mutateDates, readDates, type DateDb } from './dateDb';
 import { finalizeRecord, MAX_ACCURACY_M, newPhoto, PHOTO_MARGIN_MS, toListItem } from './dateRules';
 import { MockServerError } from './guards';
 import { uid } from './id';
+import { createDraftIfMissing, removePageOfDate } from './notebook.repository';
 import { mockRealtime } from './realtime';
 
 const findRecord = (db: DateDb, id: string) => {
@@ -57,7 +58,12 @@ export const mockDateRepository: DateRepository = {
       }
       return rec.session;
     });
-    if (finished) mockRealtime.emit({ type: 'date.summary', dateId: id });
+    if (finished) {
+      // 서버가 종료 때 수첩 초안을 만들어 둔다 (#33)
+      const { page } = await createDraftIfMissing(id);
+      mockRealtime.emit({ type: 'date.summary', dateId: id });
+      mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+    }
     return session;
   },
 
@@ -101,11 +107,13 @@ export const mockDateRepository: DateRepository = {
         .map(toListItem),
     ),
 
-  remove: (id) =>
-    mutateDates((db) => {
+  async remove(id) {
+    await mutateDates((db) => {
       findRecord(db, id);
       db.records = db.records.filter((r) => r.session.id !== id);
-    }),
+    });
+    await removePageOfDate(id);
+  },
 
   addPhotos: (id, photos) =>
     mutateDates((db) => {

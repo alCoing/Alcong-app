@@ -50,3 +50,8 @@ export const tabBar = {
   height: 70,
   sideInset: 16,
 } as const;
+
+/** 수첩 페이지: 가로 대비 세로 비율. 읽기·꾸미기 화면이 같은 크기로 그려야 꾸밈 위치가 맞습니다 */
+export const notebook = {
+  pageAspect: 1.42,
+} as const;

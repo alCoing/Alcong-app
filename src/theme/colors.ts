@@ -72,6 +72,22 @@ export const colors = {
   canvasGrid: '#E6EDF6',
   /** 캔버스 안내 글자 */
   canvasHint: '#B5BAC4',
+  /** 수첩 표지 천 (연한 핑크) */
+  notebookCover: '#F9D6E0',
+  /** 수첩 표지 책등 */
+  notebookSpine: '#EFA9BF',
+  /** 수첩 속지 */
+  notebookPaper: '#FFFEF9',
+  /** 수첩 속지 줄·바인딩 구멍 */
+  notebookRule: '#E9DECB',
+  /** 마스킹 테이프 (노랑, 반투명) */
+  tapeYellow: 'rgba(255, 226, 120, 0.78)',
+  /** 마스킹 테이프 (핑크, 반투명) */
+  tapePink: 'rgba(255, 170, 200, 0.72)',
+  /** 마스킹 테이프 (하늘, 반투명) */
+  tapeSky: 'rgba(170, 205, 250, 0.75)',
+  /** 페이지가 넘어갈 때 아래 페이지에 드리우는 그림자 */
+  pageShade: '#3A3631',
   /** 펫 방 벽 (131:290) */
   roomWall: '#FFF3F6',
   /** 펫 방 벽 줄무늬 */

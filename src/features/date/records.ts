@@ -1,14 +1,11 @@
 /** 월별 기록 목록용 순수 함수: 달 이동, 달력 표시, 월 요약, 하루 필터 */
 import { dateKey } from '@/lib/date';
+import { toYearMonth } from '@/lib/month';
 import type { DateKey, DateListItem, Timestamp, YearMonth } from '@/types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** 시각 → `yyyyMM` (기기 시간대) */
-export function toYearMonth(ts: Timestamp): YearMonth {
-  const d = new Date(ts);
-  return `${d.getFullYear()}${pad(d.getMonth() + 1)}`;
-}
+export { toYearMonth };
 
 /** 달을 n달 옮긴다 (연도를 넘어가도 맞다) */
 export function shiftMonth(yyyyMM: YearMonth, n: number): YearMonth {

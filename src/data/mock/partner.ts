@@ -9,6 +9,8 @@ import type { DateSession, Message, MoodId, Notif } from '@/types';
 
 import { mutateDbNow, type MockDb } from './db';
 import { mutateDatesNow } from './dateDb';
+import { createDraftIfMissing } from './notebook.repository';
+import { mutateNotebookNow } from './notebookDb';
 import { finalizeRecord, newPhoto } from './dateRules';
 import { placeholderPhoto } from './dateSeed';
 import { uid } from './id';
@@ -168,8 +170,10 @@ export async function partnerEndDate() {
     return rec.session;
   });
   if (!session) return;
+  const { page } = await createDraftIfMissing(session.id);
   mockRealtime.emit({ type: 'date.ended', session });
   mockRealtime.emit({ type: 'date.summary', dateId: session.id });
+  mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
 }
 
 /** 상대가 진행 중인 데이트에 사진을 더함 (색 블록) */
@@ -192,4 +196,30 @@ export async function partnerAddPhoto() {
     return { dateId: rec.session.id, photo };
   });
   if (result) mockRealtime.emit({ type: 'date.photoAdded', ...result });
+}
+
+// ---------- 수첩 ----------
+
+const NOTE_SAMPLES = [
+  '오늘 같이 걸어서 너무 좋았어.',
+  '사진 속 네 표정이 제일 좋아.',
+  '다음에도 여기 또 오자!',
+  '맛있는 거 먹고 수다 떤 날. 행복했어.',
+  '날씨가 좋아서 더 기억에 남을 것 같아.',
+];
+
+/** 상대가 수첩 페이지에 한마디를 남김. 페이지를 정하지 않으면 가장 최근 데이트 페이지에 */
+export async function partnerWriteNote(pageId?: string, text: string = pick(NOTE_SAMPLES)) {
+  const page = await mutateNotebookNow((db) => {
+    const target = pageId
+      ? db.pages.find((p) => p.id === pageId)
+      : [...db.pages].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    if (!target) return null;
+    target.notes.partner = text;
+    target.draft = false;
+    target.updatedAt = now();
+    return target;
+  });
+  if (page) mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+  return !!page;
 }

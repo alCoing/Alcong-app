@@ -5,6 +5,7 @@ import { mockChatRepository } from './chat.repository';
 import { mockCoupleRepository } from './couple.repository';
 import { mockDateRepository } from './date.repository';
 import { mockMoodRepository } from './mood.repository';
+import { mockNotebookRepository } from './notebook.repository';
 import { mockNotificationRepository } from './notification.repository';
 import { mockProfileRepository } from './profile.repository';
 
@@ -18,4 +19,5 @@ export const mockRepositories: Repositories = {
   notification: mockNotificationRepository,
   profile: mockProfileRepository,
   date: mockDateRepository,
+  notebook: mockNotebookRepository,
 };

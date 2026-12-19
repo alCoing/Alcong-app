@@ -173,6 +173,11 @@ function DevPanelContent({ onClose }: { onClose: () => void }) {
               disabled={busy}
               onPress={run(mockDevtools.partner.addDatePhoto)}
             />
+            <ActionButton
+              label="수첩에 한마디 남기기"
+              disabled={busy}
+              onPress={run(mockDevtools.partner.writeNote)}
+            />
           </Section>
         ) : null}
 
