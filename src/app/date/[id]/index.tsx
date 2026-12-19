@@ -27,8 +27,14 @@ import type { DatePhoto } from '@/types';
  */
 export default function DateTimelineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: detail, isError, refetch, isRefetching } = useDateDetail(id);
   const remove = useRemoveDate();
+  // 지운 뒤에는 상세를 다시 불러오지 않는다 (지워진 데이트라 "없음" 오류가 잠깐 비치지 않게)
+  const {
+    data: detail,
+    isError,
+    refetch,
+    isRefetching,
+  } = useDateDetail(remove.isSuccess ? undefined : id);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
@@ -67,7 +73,6 @@ export default function DateTimelineScreen() {
   const onDelete = async () => {
     try {
       await remove.mutateAsync(session.id);
-      setConfirmOpen(false);
       // 이 데이트를 보던 화면(요약, 타임라인)으로 돌아가지 않고 기록 목록으로 간다
       router.replace('/records');
     } catch {
