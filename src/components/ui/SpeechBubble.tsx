@@ -10,7 +10,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** 펫 말풍선 (Figma: Speech Bubble 130:123 + 꼬리 130:125). 꼬리는 아래 가운데 */
+/** 마스코트 말풍선 (Figma: Speech Bubble 130:123 + 꼬리 130:125). 꼬리는 아래 가운데 */
 export function SpeechBubble({ text, style }: Props) {
   return (
     <View style={[styles.wrap, style]}>

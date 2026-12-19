@@ -9,7 +9,7 @@ import { colors, spacing } from '@/theme';
 const STEPS = ['커플 연결', '커플 정보'] as const;
 
 type Props = {
-  /** 진행 표시 (0 커플 연결, 1 커플 정보, 2 펫 받기) */
+  /** 진행 표시 (0 커플 연결, 1 커플 정보, 2 마무리) */
   step: 0 | 1 | 2;
   title: string;
   subtitle?: string;

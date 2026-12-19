@@ -42,7 +42,7 @@ export function MyCodeCard({ invite, onExpired }: Props) {
   const share = () => {
     if (!invite) return;
     Share.share({
-      message: `알콩에서 같이 그림일기 써요! 초대 코드: ${invite.code}\n${inviteLink(invite.code)}`,
+      message: `알콩에서 같이 데이트 기록 남겨요! 초대 코드: ${invite.code}\n${inviteLink(invite.code)}`,
     });
   };
 
