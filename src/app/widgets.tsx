@@ -4,10 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { useCouple } from '@/features/couple/hooks/useCouple';
-import { usePartnerName } from '@/features/couple/hooks/usePartnerName';
 import { HomeWidgetPreviews, LockWidgetPreview } from '@/features/widget/components/WidgetPreviews';
 import { buildWidgetProps } from '@/features/widget/data';
+import { useWidgetSource } from '@/features/widget/hooks/useWidgetSync';
 import { widgetsSupported } from '@/features/widget/sync';
 import { useNow } from '@/hooks/useNow';
 import { spacing } from '@/theme';
@@ -15,10 +14,7 @@ import { spacing } from '@/theme';
 /** 위젯 미리보기 (Figma 142:131). 지금 데이터로 그린 위젯 */
 export default function WidgetsScreen() {
   const nowTs = useNow();
-  const { data: couple } = useCouple();
-  const partnerName = usePartnerName();
-
-  const props = buildWidgetProps({ startedAt: couple?.startedAt ?? null, partnerName }, nowTs);
+  const props = buildWidgetProps(useWidgetSource(), nowTs);
 
   return (
     <SafeAreaView edges={['top']} style={styles.container}>
@@ -37,7 +33,8 @@ export default function WidgetsScreen() {
           홈 화면 위젯
         </AppText>
         <AppText variant="callout" color="inkSecondary">
-          우리가 만난 지 D+N. 자정마다 하루씩 늘어나요.
+          소형은 D+N, 중형은 D+N과 최근 데이트예요. 데이트 중에는 시작 시각이 함께 보여요. D+N은
+          자정마다 하루씩 늘어나요.
         </AppText>
         <HomeWidgetPreviews props={props} onPress={() => router.push('/')} />
 
@@ -45,7 +42,7 @@ export default function WidgetsScreen() {
           잠금화면 위젯
         </AppText>
         <AppText variant="callout" color="inkSecondary">
-          iOS 16 이상. 작은 크기에 흑백으로 표시돼요.
+          iOS 16 이상. 우리가 만난 지 D+N을 작은 크기에 흑백으로 보여 줘요.
         </AppText>
         <LockWidgetPreview props={props} />
       </ScrollView>

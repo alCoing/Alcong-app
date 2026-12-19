@@ -1,11 +1,15 @@
-import { addDays, dateKey, parseDateKey } from '@/lib/date';
+import { addDays, dateKey, formatShortDate, parseDateKey } from '@/lib/date';
 import { dPlus } from '@/lib/dday';
+import { formatDistance, formatDuration } from '@/lib/dateFormat';
+import { formatTime } from '@/lib/time';
 import type { DateKey, Timestamp } from '@/types';
 
 /**
  * 위젯이 받는 값. 위젯 코드는 따로 떨어진 런타임에서 돌아서 계산을 할 수 없으므로,
  * 화면에 쓸 글자와 숫자를 앱에서 모두 만들어 넘깁니다.
- * 지금은 "우리가 만난 지 D+N" 하나만 있고, 새 위젯은 이슈 #99에서 더합니다.
+ * 글자 값 중 최근 데이트·진행 중 정보는 없으면 빈 문자열입니다 (iOS 위젯 저장소가 null을 못 저장해서).
+ *
+ * TODO(서버): 서버 위젯 snapshot(#37)이 나오면 앱이 직접 만드는 대신 그 응답을 이 모양으로 바꿔 넣는다.
  */
 export interface WidgetProps {
   /** 우리가 만난 지 N일. 사귄 날짜가 없으면 null */
@@ -15,6 +19,14 @@ export interface WidgetProps {
   partnerName: string;
   /** 잠금화면 한 줄 "♥ D+97" */
   lockLine: string;
+  /** 최근 데이트 날짜 "26.11.20 금". 한 번도 없으면 빈 문자열 */
+  recentDay: string;
+  /** "3.2km · 2시간 10분" */
+  recentMeta: string;
+  /** 머문 곳 이름 몇 개 "성수 · 서울숲" */
+  recentPlaces: string;
+  /** 데이트 진행 중이면 "데이트 중 · 14:30 시작", 아니면 빈 문자열 */
+  activeLine: string;
 }
 
 /** 위젯을 처음 놓았을 때, 로그인 전 */
@@ -23,6 +35,10 @@ export const EMPTY_WIDGET_PROPS: WidgetProps = {
   daysText: '♥',
   partnerName: '',
   lockLine: '♥ 알콩',
+  recentDay: '',
+  recentMeta: '',
+  recentPlaces: '',
+  activeLine: '',
 };
 
 /**
@@ -35,10 +51,25 @@ export function withoutNulls(props: WidgetProps): WidgetProps {
   ) as unknown as WidgetProps;
 }
 
+/** 위젯에 보일 최근 데이트 (목록 항목에서 필요한 값만) */
+export interface WidgetRecentDate {
+  startedAt: Timestamp;
+  distanceM: number;
+  durationSec: number;
+  placeNames: string[];
+}
+
 export interface WidgetSource {
   startedAt: DateKey | null;
   partnerName: string;
+  /** 가장 최근에 끝난 데이트. 없으면 null */
+  recent: WidgetRecentDate | null;
+  /** 진행 중인 데이트의 시작 시각. 없으면 null */
+  activeStartedAt: Timestamp | null;
 }
+
+/** 위젯 한 줄에 들어갈 머문 곳 수 */
+const MAX_PLACES = 3;
 
 /** 지금 상태로 위젯 값을 만듦 */
 export function buildWidgetProps(src: WidgetSource, ts: Timestamp): WidgetProps {
@@ -48,6 +79,13 @@ export function buildWidgetProps(src: WidgetSource, ts: Timestamp): WidgetProps 
     daysText: days === null ? '♥' : `${days}일`,
     partnerName: src.partnerName,
     lockLine: days === null ? '♥ 알콩' : `♥ D+${days}`,
+    recentDay: src.recent ? formatShortDate(dateKey(src.recent.startedAt)) : '',
+    recentMeta: src.recent
+      ? `${formatDistance(src.recent.distanceM)} · ${formatDuration(src.recent.durationSec)}`
+      : '',
+    recentPlaces: src.recent ? src.recent.placeNames.slice(0, MAX_PLACES).join(' · ') : '',
+    // 위젯은 매초 다시 그릴 수 없어서 경과 시간 대신 시작 시각을 적는다
+    activeLine: src.activeStartedAt ? `데이트 중 · ${formatTime(src.activeStartedAt)} 시작` : '',
   };
 }
 

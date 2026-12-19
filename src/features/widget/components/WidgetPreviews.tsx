@@ -37,7 +37,7 @@ export function Tray({ children }: { children: ReactNode }) {
   return <View style={styles.tray}>{children}</View>;
 }
 
-/** 홈 화면 위젯: 소형, 중형. 둘 다 "우리가 만난 지" + D+N */
+/** 홈 화면 위젯: 소형은 D+N(데이트 중이면 한 줄 추가), 중형은 D+N + 최근 데이트 */
 export function HomeWidgetPreviews({
   props,
   onPress,
@@ -49,16 +49,42 @@ export function HomeWidgetPreviews({
     <Tray>
       <View style={styles.row}>
         <Tile label="소형" style={styles.flex} onPress={onPress}>
+          <AppText variant="footnote" color="primary">
+            ♥
+          </AppText>
           <AppText variant="footnote" color="inkSecondary">
             우리가 만난 지
           </AppText>
           <AppText variant="display">{props.daysText}</AppText>
+          {props.activeLine ? (
+            <AppText variant="footnote" color="primary" numberOfLines={1}>
+              {props.activeLine}
+            </AppText>
+          ) : null}
         </Tile>
         <Tile label="중형" style={styles.flexWide} onPress={onPress}>
-          <AppText variant="footnote" color="inkSecondary">
-            우리가 만난 지
-          </AppText>
-          <AppText variant="display">{props.daysText}</AppText>
+          <View style={styles.mediumRow}>
+            <View style={styles.mediumLeft}>
+              <AppText variant="footnote" color="inkSecondary">
+                우리가 만난 지
+              </AppText>
+              <AppText variant="display">{props.daysText}</AppText>
+            </View>
+            <View style={styles.mediumRight}>
+              <AppText variant="footnote" color="primary" numberOfLines={1}>
+                {props.activeLine || '최근 데이트'}
+              </AppText>
+              <AppText variant="subtitle" numberOfLines={1}>
+                {props.recentDay || '아직 기록이 없어요'}
+              </AppText>
+              {props.recentMeta ? <AppText variant="callout">{props.recentMeta}</AppText> : null}
+              {props.recentPlaces ? (
+                <AppText variant="footnote" color="inkSecondary" numberOfLines={2}>
+                  {props.recentPlaces}
+                </AppText>
+              ) : null}
+            </View>
+          </View>
         </Tile>
       </View>
     </Tray>
@@ -94,6 +120,11 @@ export function LockWidgetPreview({ props }: { props: WidgetProps }) {
           <AppText variant="input" color="white" numberOfLines={1}>
             {props.daysText}
           </AppText>
+          {props.activeLine ? (
+            <AppText variant="footnote" color="white" numberOfLines={1}>
+              {props.activeLine}
+            </AppText>
+          ) : null}
         </View>
       </View>
       <AppText variant="callout" color="white" align="center" numberOfLines={1}>
@@ -109,6 +140,18 @@ const styles = StyleSheet.create({
   },
   flexWide: {
     flex: 2,
+  },
+  mediumRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  mediumLeft: {
+    alignItems: 'center',
+  },
+  mediumRight: {
+    flex: 1,
+    gap: 2,
   },
   row: {
     flexDirection: 'row',
