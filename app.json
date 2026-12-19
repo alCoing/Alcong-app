@@ -61,9 +61,9 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "채팅에서 사진을 보내고 주고받은 그림을 저장하려면 사진 접근 권한이 필요해요.",
+          "photosPermission": "데이트 시간에 찍은 사진을 찾아서 데이트 기록에 모아 주려고 사진에 접근해요. 채팅에서 사진을 보낼 때도 써요.",
           "savePhotosPermission": "주고받은 그림을 사진 앱에 저장하려면 사진 추가 권한이 필요해요.",
-          "isAccessMediaLocationEnabled": false,
+          "isAccessMediaLocationEnabled": true,
           "granularPermissions": [
             "photo"
           ]
@@ -72,7 +72,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "채팅에서 사진을 보내고 주고받은 그림을 저장하려면 사진 접근 권한이 필요해요.",
+          "photosPermission": "데이트 시간에 찍은 사진을 찾아서 데이트 기록에 모아 주려고 사진에 접근해요. 채팅에서 사진을 보낼 때도 써요.",
           "cameraPermission": false,
           "microphonePermission": false
         }
