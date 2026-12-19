@@ -20,6 +20,9 @@ const page = (over: Partial<NotebookPage> = {}): NotebookPage => ({
   ...over,
 });
 
+// 마스코트가 쓰는 reanimated는 이 환경에서 초기화에 실패해서 그림만 가짜로 바꾼다 (여기서는 한 장도 안 그림)
+jest.mock('@/components/mascot/Mascot', () => ({ Mascot: () => null }));
+
 describe('PageRenderer', () => {
   it('제목, 머문 곳, 두 사람의 한마디를 보여 준다', async () => {
     await render(<PageRenderer page={page()} width={360} partnerName="민지" />);
@@ -42,6 +45,30 @@ describe('PageRenderer', () => {
     expect(screen.getByText('초안')).toBeOnTheScreen();
     expect(screen.getByText('고른 사진이 없어요')).toBeOnTheScreen();
     expect(screen.getByText('머문 곳이 아직 없어요')).toBeOnTheScreen();
+  });
+
+  it('저장된 스티커 꾸밈을 그린다', async () => {
+    await render(
+      <PageRenderer
+        page={page({
+          placements: [
+            {
+              id: 's',
+              kind: 'sticker',
+              refId: 'heart',
+              x: 0.5,
+              y: 0.5,
+              rotation: 0,
+              scale: 1,
+              z: 0,
+            },
+          ],
+        })}
+        width={360}
+        partnerName="민지"
+      />,
+    );
+    expect(screen.getByLabelText('하트')).toBeOnTheScreen();
   });
 
   it('내 한마디를 누를 수 있으면 안내 문구가 바뀐다', async () => {
