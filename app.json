@@ -49,6 +49,12 @@
       ],
       "expo-secure-store",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "데이트 중 두 사람의 현재 위치를 지도에 보여 주기 위해 위치를 사용해요."
+        }
+      ],
+      [
         "expo-media-library",
         {
           "photosPermission": "채팅에서 사진을 보내고 주고받은 그림을 저장하려면 사진 접근 권한이 필요해요.",
