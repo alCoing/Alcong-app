@@ -4,7 +4,7 @@ import { Alert, Linking } from 'react-native';
 import type { DateSession } from '@/types';
 
 import { ensureLocationPermission } from '../location/permissions';
-import { flushPoints } from '../location/recorder';
+import { flushPoints, hasPending } from '../location/uploader';
 import { useDateDeviceStore } from '../store';
 import { useEndDate, useStartDate } from './useDates';
 
@@ -40,13 +40,30 @@ export function useStartDateFlow() {
   return { run, pending: start.isPending };
 }
 
+/** 인터넷이 안 돼서 못 올린 경로가 있을 때 그래도 끝낼지 묻는다 */
+function confirmEndWithPending(): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      '아직 올리지 못한 경로가 있어요',
+      '인터넷에 연결된 뒤에 끝내면 경로가 빠지지 않아요. 그래도 지금 끝낼까요?',
+      [
+        { text: '연결 후 끝낼게요', style: 'cancel', onPress: () => resolve(false) },
+        { text: '그래도 끝내기', onPress: () => resolve(true) },
+      ],
+      { cancelable: false },
+    );
+  });
+}
+
 /** 데이트 끝내기: 남은 위치를 보내고 종료한 뒤 요약 화면으로 간다 */
 export function useEndDateFlow() {
   const end = useEndDate();
 
   const run = async (session: DateSession) => {
     try {
-      await flushPoints();
+      // 끝난 데이트에는 점을 더 올릴 수 없어서, 끝내기 전에 남은 점을 모두 보낸다
+      await flushPoints({ force: true });
+      if ((await hasPending(session.id)) && !(await confirmEndWithPending())) return;
       await end.mutateAsync(session.id);
       router.replace({ pathname: '/date/summary/[id]', params: { id: session.id } });
     } catch {

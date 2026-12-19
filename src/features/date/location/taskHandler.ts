@@ -1,5 +1,6 @@
 /** 백그라운드 위치 태스크가 받은 값을 처리하는 부분 (순수에 가깝게 분리해서 테스트한다) */
 import { ingestFixes } from './ingest';
+import { flushPoints } from './uploader';
 import { readTrackingState } from './trackingState';
 import type { LocationFix } from './types';
 
@@ -36,5 +37,8 @@ export async function handleTaskLocations(locations: TaskLocation[]): Promise<vo
   const state = await readTrackingState();
   if (!state) return;
   const accepted = await ingestFixes(state.sessionId, toFixes(locations));
-  if (accepted.length > 0) listeners.forEach((cb) => cb(accepted));
+  if (accepted.length === 0) return;
+  listeners.forEach((cb) => cb(accepted));
+  // 앱 프로세스가 살아 있는 동안은 백그라운드에서도 바로 올린다 (오프라인·백오프 중이면 건너뜀)
+  void flushPoints();
 }
