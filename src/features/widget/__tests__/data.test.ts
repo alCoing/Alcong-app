@@ -11,6 +11,8 @@ import {
 const src = (patch: Partial<WidgetSource> = {}): WidgetSource => ({
   startedAt: '2026-08-17',
   partnerName: '자기',
+  recent: null,
+  activeStartedAt: null,
   ...patch,
 });
 
@@ -31,6 +33,43 @@ describe('위젯 값', () => {
     expect(p.days).toBeNull();
     expect(p.daysText).toBe('♥');
     expect(p.lockLine).toBe('♥ 알콩');
+  });
+});
+
+describe('최근 데이트·진행 중', () => {
+  it('최근 데이트가 없으면 빈 문자열', () => {
+    const p = buildWidgetProps(src(), ts);
+    expect(p.recentDay).toBe('');
+    expect(p.recentMeta).toBe('');
+    expect(p.recentPlaces).toBe('');
+    expect(p.activeLine).toBe('');
+  });
+
+  it('최근 데이트의 날짜·거리·머문 곳(최대 3개)을 글로 만든다', () => {
+    const p = buildWidgetProps(
+      src({
+        recent: {
+          startedAt: ts - 24 * 60 * 60 * 1000,
+          distanceM: 3200,
+          durationSec: 2 * 3600 + 600,
+          placeNames: ['성수', '서울숲', '연남', '홍대'],
+        },
+      }),
+      ts,
+    );
+    expect(p.recentDay).toContain('26.11.20');
+    expect(p.recentMeta).toBe('3.2km · 2시간 10분');
+    expect(p.recentPlaces).toBe('성수 · 서울숲 · 연남');
+  });
+
+  it('진행 중이면 시작 시각을 적는다', () => {
+    const p = buildWidgetProps(src({ activeStartedAt: ts }), ts);
+    expect(p.activeLine).toMatch(/^데이트 중 · .+ 시작$/);
+  });
+
+  it('null이 하나도 없어 iOS 위젯에 그대로 넘길 수 있다 (days 제외)', () => {
+    const p = withoutNulls(buildWidgetProps(src({ startedAt: null }), ts));
+    expect(Object.values(p)).not.toContain(null);
   });
 });
 

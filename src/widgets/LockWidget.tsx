@@ -5,7 +5,7 @@ import { createWidget } from 'expo-widgets';
 import { EMPTY_WIDGET_PROPS, type WidgetProps, withoutNulls } from '@/features/widget/data';
 
 /**
- * 잠금화면 위젯 (iOS 16+, Figma 142:217 아래): 원형 D+N, 사각형 D+N 글, 한 줄.
+ * 잠금화면 위젯 (iOS 16+, Figma 142:217 아래): 원형 D+N, 사각형 D+N 글(데이트 중이면 그 줄 추가), 한 줄. 글자는 D+N 그대로 유지.
  * 잠금화면에서는 시스템이 흑백으로 칠하므로 색을 정하지 않습니다.
  */
 const LockWidget = createWidget<WidgetProps>(
@@ -32,6 +32,7 @@ const LockWidget = createWidget<WidgetProps>(
           <Text modifiers={[font({ size: 22, weight: 'bold' }), lineLimit(1)]}>
             {props.daysText}
           </Text>
+          <Text modifiers={[font({ size: 11 }), lineLimit(1)]}>{props.activeLine}</Text>
         </VStack>
       );
     }
