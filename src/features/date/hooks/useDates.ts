@@ -1,8 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import { repositories } from '@/data';
 import { queryKeys } from '@/data/queryKeys';
+import { now } from '@/lib/clock';
 import type { YearMonth } from '@/types';
+
+import { isFutureMonth, shiftMonth } from '../records';
 
 /** 진행 중인 데이트. 없으면 null. 앱을 다시 켜도 서버(목업은 저장소) 기준으로 복구됩니다 */
 export function useActiveDate() {
@@ -21,11 +25,29 @@ export function useDateDetail(id: string | undefined) {
   });
 }
 
-/** 월별 목록. `yyyyMM` */
+/**
+ * 월별 목록. `yyyyMM`.
+ * 달을 옮기는 동안 이전 달 데이터를 그대로 두어(`isPlaceholderData`) 로딩 화면이 깜빡이지 않게 하고,
+ * 앞뒤 달을 미리 불러 둔다.
+ */
 export function useDateMonth(yyyyMM: YearMonth) {
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    const neighbours = [shiftMonth(yyyyMM, -1)];
+    if (!isFutureMonth(shiftMonth(yyyyMM, 1), now())) neighbours.push(shiftMonth(yyyyMM, 1));
+    for (const month of neighbours) {
+      void qc.prefetchQuery({
+        queryKey: queryKeys.dateMonth(month),
+        queryFn: () => repositories.date.listMonth(month),
+      });
+    }
+  }, [qc, yyyyMM]);
+
   return useQuery({
     queryKey: queryKeys.dateMonth(yyyyMM),
     queryFn: () => repositories.date.listMonth(yyyyMM),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -64,6 +86,10 @@ export function useRemoveDate() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => repositories.date.remove(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.dates }),
+    onSuccess: (_data, id) => {
+      // 지운 데이트의 상세를 다시 불러오다 "없음" 오류가 화면에 비치지 않게 먼저 치운다
+      qc.removeQueries({ queryKey: queryKeys.dateDetail(id) });
+      return qc.invalidateQueries({ queryKey: queryKeys.dates });
+    },
   });
 }

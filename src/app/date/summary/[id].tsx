@@ -102,6 +102,15 @@ export default function DateSummaryScreen() {
             }
           />
         ) : null}
+        {detail ? (
+          <Button
+            label="타임라인 보기"
+            variant="outline"
+            onPress={() =>
+              router.push({ pathname: '/date/[id]', params: { id: detail.session.id } })
+            }
+          />
+        ) : null}
         <Button
           label="홈으로"
           variant={detail ? 'outline' : 'primary'}
