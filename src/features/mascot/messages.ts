@@ -2,7 +2,7 @@ import type { MascotPose } from '@/components/mascot/assets';
 
 /** 값 치환: 문구 안의 `{name}`, `{partner}`, `{days}`, `{place}`, `{event}`가 `vars`로 바뀐다 */
 export type GuideVars = Partial<
-  Record<'name' | 'partner' | 'days' | 'place' | 'event', string | number>
+  Record<'name' | 'partner' | 'days' | 'place' | 'event' | 'count', string | number>
 >;
 
 /**
@@ -86,6 +86,48 @@ export const GUIDES = {
   'permission.photos': {
     pose: 'think',
     text: '데이트 중에 찍은 사진을 모으려면 사진 접근이 필요해요.',
+    frequency: 'always',
+  },
+  'permission.locationDenied': {
+    pose: 'worry',
+    text: '위치를 허용하지 않으면 길을 기록할 수 없어요. 다시 한번 허용해 줄래요?',
+    frequency: 'always',
+  },
+  'permission.locationForeground': {
+    pose: 'worry',
+    text: '지금은 "앱 사용 중에만"이라서 화면이 꺼지면 길이 끊겨요. "항상"으로 바꾸면 끝까지 기록할 수 있어요.',
+    frequency: 'always',
+  },
+  'permission.locationBlocked': {
+    pose: 'worry',
+    text: '위치가 막혀 있어요. 설정에서 위치를 허용해 주면 길을 기록할 수 있어요.',
+    frequency: 'always',
+  },
+  'permission.photosLimited': {
+    pose: 'think',
+    text: '"선택한 사진만" 허용이라 데이트 사진을 자동으로 찾을 수 없어요. 사진을 더 고르거나 직접 골라 줘요.',
+    frequency: 'always',
+  },
+  'permission.photosDenied': {
+    pose: 'worry',
+    text: '사진 접근이 막혀 있어요. 허용하면 데이트 때 찍은 사진을 모아 줄게요.',
+    frequency: 'always',
+  },
+
+  // 사진 모으기
+  'photos.found': {
+    pose: 'cheer',
+    text: '데이트 중에 찍은 사진 {count}장을 찾았어요!',
+    frequency: 'always',
+  },
+  'photos.upload': {
+    pose: 'cheer',
+    text: '찍은 사진 {count}장을 찾았어요. 올리고 싶지 않은 사진은 빼 줘요.',
+    frequency: 'always',
+  },
+  'photos.done': {
+    pose: 'celebrate',
+    text: '사진을 다 올렸어요! 둘 다 볼 수 있어요.',
     frequency: 'always',
   },
 

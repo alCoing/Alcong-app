@@ -2,7 +2,8 @@
  * 데이트 서버 규칙 흉내 (목업 전용): 종료 요약, 사진 위치 추정, 목록 항목.
  * 화면과 훅은 쓰지 말고 Repository 결과만 쓰세요.
  */
-import { MINUTE, now } from '@/lib/clock';
+import { now } from '@/lib/clock';
+import { PHOTO_MARGIN_MS } from '@/lib/dateWindow';
 import { computeSummary, pickRepresentativeTrack } from '@/lib/dateSummary';
 import { detectStays } from '@/lib/stay';
 import type { DateListItem, DatePhoto, Stay, TrackPoint, Who } from '@/types';
@@ -11,7 +12,7 @@ import type { DateRecord } from './dateDb';
 import { uid } from './id';
 
 /** 세션 시간 앞뒤로 이만큼까지는 사진을 받음 (서버 #29의 "앞뒤 여유"를 목업에서 이렇게 정함) */
-export const PHOTO_MARGIN_MS = 30 * MINUTE;
+export { PHOTO_MARGIN_MS };
 /** 정확도가 이보다 나쁜 포인트는 서버가 거름 (서버 #25 설정값 자리. 앱 수집 기준과 같게 50m) */
 export const MAX_ACCURACY_M = 50;
 
