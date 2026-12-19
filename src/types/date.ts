@@ -73,7 +73,10 @@ export interface DatePhoto {
   clientId: string;
 }
 
-export type DatePhotoInput = Pick<DatePhoto, 'uri' | 'takenAt' | 'lat' | 'lng' | 'clientId'>;
+export type DatePhotoInput = Pick<DatePhoto, 'uri' | 'takenAt' | 'lat' | 'lng' | 'clientId'> & {
+  /** 앱이 경로로 추정한 위치면 true (사진 자체에 위치가 없을 때). 없으면 false로 본다 */
+  locationEstimated?: boolean;
+};
 
 /** 상세 조회 (서버 `GET /dates/:id`) */
 export interface DateDetail {

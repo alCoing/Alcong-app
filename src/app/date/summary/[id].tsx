@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StatBox } from '@/features/date/components/StatBox';
 import { useDateDetail } from '@/features/date/hooks/useDates';
+import { countPhotos, usePhotoScan } from '@/features/date/photos/usePhotoScan';
 import { MascotGuide } from '@/features/mascot/components/MascotGuide';
 import { useMascotGuide } from '@/features/mascot/useMascotGuide';
 import { formatDate, dateKey } from '@/lib/date';
@@ -22,6 +23,8 @@ export default function DateSummaryScreen() {
   const { data: detail, isError, refetch, isRefetching } = useDateDetail(id);
 
   const summary = detail?.session.summary ?? null;
+  const scan = usePhotoScan(detail?.session ?? null);
+  const foundPhotos = countPhotos(scan.count, detail?.photos ?? []);
   const guide = useMascotGuide('date.ended', {}, !!detail);
 
   const path = useMemo(
@@ -80,7 +83,10 @@ export default function DateSummaryScreen() {
         </View>
         <View style={styles.stats}>
           <StatBox label="머문 곳" value={summary ? `${summary.stayCount}곳` : '-'} />
-          <StatBox label="사진" value={summary ? `${summary.photoCount}장` : '-'} />
+          <StatBox
+            label="사진"
+            value={summary ? `${Math.max(summary.photoCount, foundPhotos)}장` : '-'}
+          />
         </View>
 
         <View style={styles.mapWrap}>
@@ -88,7 +94,19 @@ export default function DateSummaryScreen() {
         </View>
       </ScrollView>
       <View style={styles.bottom}>
-        <Button label="홈으로" onPress={() => router.replace('/')} />
+        {detail ? (
+          <Button
+            label={scan.count ? `찍은 사진 올리기 (${scan.count}장 찾음)` : '찍은 사진 올리기'}
+            onPress={() =>
+              router.push({ pathname: '/date/photos/[id]', params: { id: detail.session.id } })
+            }
+          />
+        ) : null}
+        <Button
+          label="홈으로"
+          variant={detail ? 'outline' : 'primary'}
+          onPress={() => router.replace('/')}
+        />
       </View>
     </SafeAreaView>
   );
@@ -100,5 +118,5 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: spacing.sm },
   mapWrap: { height: 260, borderRadius: radius.cardLarge, overflow: 'hidden' },
   map: { flex: 1 },
-  bottom: { paddingHorizontal: spacing.screen, paddingBottom: spacing.md },
+  bottom: { paddingHorizontal: spacing.screen, paddingBottom: spacing.md, gap: spacing.xs },
 });
