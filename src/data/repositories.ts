@@ -20,6 +20,9 @@ import type {
   Notebook,
   NotebookPage,
   Notif,
+  PageAttachment,
+  PageAttachmentInput,
+  PagePlacement,
   NotificationSettings,
   Page,
   Provider,
@@ -125,6 +128,12 @@ export interface NotebookRepository {
   saveNote(pageId: string, text: string): Promise<NotebookPage>;
   /** 페이지에 쓸 사진과 순서. 그 데이트의 사진만, 최대 개수까지 */
   savePagePhotos(pageId: string, photoIds: string[]): Promise<NotebookPage>;
+  /** 손그림 첨부 등록 (서버 #34). 페이지에 보이려면 `savePlacements`로 배치해야 함 */
+  addAttachment(pageId: string, input: PageAttachmentInput): Promise<PageAttachment>;
+  /** 첨부 삭제. 그 첨부를 쓰는 배치도 함께 지움 */
+  removeAttachment(pageId: string, attachmentId: string): Promise<NotebookPage>;
+  /** 꾸밈 배치 통째로 저장 (스티커·손그림). 모르는 스티커·없는 첨부는 버리고 값은 한계 안으로 맞춰 저장 */
+  savePlacements(pageId: string, placements: PagePlacement[]): Promise<NotebookPage>;
 }
 
 export interface Repositories {

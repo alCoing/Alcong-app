@@ -223,3 +223,29 @@ export async function partnerWriteNote(pageId?: string, text: string = pick(NOTE
   if (page) mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
   return !!page;
 }
+
+/** 상대가 수첩 페이지에 스티커를 붙임. 페이지를 정하지 않으면 가장 최근 데이트 페이지에 */
+export async function partnerAddSticker(pageId?: string, stickerId = 'heart') {
+  const page = await mutateNotebookNow((db) => {
+    const target = pageId
+      ? db.pages.find((p) => p.id === pageId)
+      : [...db.pages].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    if (!target) return null;
+    const top = target.placements.reduce((m, p) => Math.max(m, p.z), -1);
+    target.placements.push({
+      id: uid(),
+      kind: 'sticker',
+      refId: stickerId,
+      x: 0.2 + Math.random() * 0.6,
+      y: 0.2 + Math.random() * 0.5,
+      rotation: (Math.random() - 0.5) * 0.8,
+      scale: 1,
+      z: top + 1,
+    });
+    target.draft = false;
+    target.updatedAt = now();
+    return target;
+  });
+  if (page) mockRealtime.emit({ type: 'notebook.updated', pageId: page.id });
+  return !!page;
+}

@@ -1,7 +1,8 @@
 import type { NotebookRepository } from '@/data/repositories';
 import { now } from '@/lib/clock';
 import { buildDraftPage, normalizeNote, resolvePagePhotos } from '@/lib/notebook';
-import type { NotebookPage, YearMonth } from '@/types';
+import { sanitizePlacements } from '@/lib/placement';
+import type { NotebookPage, PageAttachment, YearMonth } from '@/types';
 
 import { peekDates } from './dateDb';
 import { MockServerError } from './guards';
@@ -104,4 +105,43 @@ export const mockNotebookRepository: NotebookRepository = {
       return page;
     });
   },
+
+  // 서버는 presign 업로드 뒤 주소를 받는다 (#34). 목업은 로컬 주소를 그대로 둔다
+  addAttachment: (pageId, input) =>
+    mutateNotebook((db) => {
+      const page = findPage(db, pageId);
+      if (!(input.aspect > 0)) throw new MockServerError('conflict', '그림 크기가 올바르지 않아요');
+      const attachment: PageAttachment = {
+        id: uid(),
+        kind: input.kind,
+        uri: input.uri,
+        aspect: input.aspect,
+        author: 'me',
+        createdAt: now(),
+      };
+      page.attachments.push(attachment);
+      page.updatedAt = now();
+      return attachment;
+    }),
+
+  removeAttachment: (pageId, attachmentId) =>
+    mutateNotebook((db) => {
+      const page = findPage(db, pageId);
+      page.attachments = page.attachments.filter((a) => a.id !== attachmentId);
+      page.placements = sanitizePlacements(
+        page.placements.filter((p) => !(p.kind === 'drawing' && p.refId === attachmentId)),
+        new Set(page.attachments.map((a) => a.id)),
+      );
+      page.updatedAt = now();
+      return page;
+    }),
+
+  savePlacements: (pageId, placements) =>
+    mutateNotebook((db) => {
+      const page = findPage(db, pageId);
+      page.placements = sanitizePlacements(placements, new Set(page.attachments.map((a) => a.id)));
+      page.draft = false;
+      page.updatedAt = now();
+      return page;
+    }),
 };

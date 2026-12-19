@@ -145,3 +145,85 @@ describe('목업 수첩', () => {
     await expect(repo.notebook.getPage('nope')).rejects.toMatchObject({ code: 'notFound' });
   });
 });
+
+describe('목업 수첩 꾸미기', () => {
+  const heart = (id: string, z: number) => ({
+    id,
+    kind: 'sticker' as const,
+    refId: 'heart',
+    x: 0.3,
+    y: 0.4,
+    rotation: 0.5,
+    scale: 1.2,
+    z,
+  });
+
+  async function newPage() {
+    const s = await finishDate();
+    return repo.notebook.ensureDraftFromDate(s.id);
+  }
+
+  it('배치를 저장하면 다시 읽어도 그대로이고 초안이 풀린다', async () => {
+    const page = await newPage();
+    const saved = await repo.notebook.savePlacements(page.id, [heart('a', 0), heart('b', 1)]);
+    expect(saved.draft).toBe(false);
+    const again = await repo.notebook.getPage(page.id);
+    expect(again.placements).toEqual(saved.placements);
+    expect(again.placements.map((p) => p.id)).toEqual(['a', 'b']);
+    expect(again.placements[0]).toMatchObject({ x: 0.3, y: 0.4, rotation: 0.5, scale: 1.2 });
+  });
+
+  it('월 목록에서도 꾸밈이 보인다 (상대 화면과 같은 데이터)', async () => {
+    const page = await newPage();
+    await repo.notebook.savePlacements(page.id, [heart('a', 0)]);
+    const month = await repo.notebook.getMonth(page.month);
+    expect(month.pages[0].placements).toHaveLength(1);
+  });
+
+  it('모르는 스티커·없는 첨부는 버리고 값은 한계 안으로 맞춘다', async () => {
+    const page = await newPage();
+    const saved = await repo.notebook.savePlacements(page.id, [
+      { ...heart('a', 0), x: 3, scale: 99 },
+      { ...heart('b', 1), refId: 'unknown-sticker' },
+      { ...heart('c', 2), kind: 'drawing', refId: 'no-such-attachment' },
+    ]);
+    expect(saved.placements).toHaveLength(1);
+    expect(saved.placements[0]).toMatchObject({ id: 'a', x: 1, scale: 3 });
+  });
+
+  it('손그림 첨부를 올리고 배치하고, 첨부를 지우면 배치도 사라진다', async () => {
+    const page = await newPage();
+    const att = await repo.notebook.addAttachment(page.id, {
+      kind: 'drawing',
+      uri: 'data:image/png;base64,AAAA',
+      aspect: 1.1,
+    });
+    expect(att).toMatchObject({ kind: 'drawing', author: 'me', aspect: 1.1 });
+    const saved = await repo.notebook.savePlacements(page.id, [
+      heart('a', 0),
+      { ...heart('d', 1), kind: 'drawing', refId: att.id },
+    ]);
+    expect(saved.attachments).toHaveLength(1);
+    expect(saved.placements.map((p) => p.id)).toEqual(['a', 'd']);
+    const after = await repo.notebook.removeAttachment(page.id, att.id);
+    expect(after.attachments).toHaveLength(0);
+    expect(after.placements.map((p) => p.id)).toEqual(['a']);
+  });
+
+  it('올바르지 않은 그림 비율은 거부한다', async () => {
+    const page = await newPage();
+    await expect(
+      repo.notebook.addAttachment(page.id, { kind: 'drawing', uri: 'x', aspect: 0 }),
+    ).rejects.toMatchObject({ code: 'conflict' });
+  });
+
+  it('상대가 스티커를 붙이면 내 화면에도 보이고 이벤트가 난다', async () => {
+    const page = await newPage();
+    const events: (string | undefined)[] = [];
+    const off = mockRealtime.subscribe('notebook.updated', (e) => events.push(e.pageId));
+    await mockDevtools.partner.addSticker();
+    expect((await repo.notebook.getPage(page.id)).placements).toHaveLength(1);
+    expect(events).toEqual([page.id]);
+    off();
+  });
+});
