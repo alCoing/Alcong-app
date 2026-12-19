@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MASCOT_POSES } from '@/components/mascot/assets';
+import { Mascot } from '@/components/mascot/Mascot';
 import { Doodle, type DoodleName } from '@/components/doodle/Doodle';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
@@ -111,6 +113,19 @@ export default function CatalogScreen() {
             <Chip tone="green" textVariant="callout">
               Lv.3 아기
             </Chip>
+          </View>
+        </Section>
+
+        <Section title="Mascot (알콩이 표정)">
+          <View style={styles.row}>
+            {MASCOT_POSES.map((pose) => (
+              <View key={pose} style={styles.mascotCell}>
+                <Mascot pose={pose} size={88} />
+                <AppText variant="caption" color="inkSecondary">
+                  {pose}
+                </AppText>
+              </View>
+            ))}
           </View>
         </Section>
 
@@ -327,6 +342,10 @@ const styles = StyleSheet.create({
   },
   sectionBody: {
     gap: spacing.sm,
+  },
+  mascotCell: {
+    alignItems: 'center',
+    gap: spacing.xxs,
   },
   row: {
     flexDirection: 'row',
